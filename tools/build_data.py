@@ -4,6 +4,8 @@
 import json,re,sys,os,hashlib,collections,unicodedata
 S=sys.argv[1]; OUT=sys.argv[2]; HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path[:0]=[S,HERE]; os.chdir(S)
+for _d in('comelec','wiki','img330'):
+    if not os.path.isdir(_d): raise SystemExit('missing input folder: %s (unpack tools/raw.tar.gz and run from there)'%_d)
 import zh
 from names import norm
 from winners import contests,nm,disp

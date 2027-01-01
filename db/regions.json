@@ -1,0 +1,20 @@
+{
+"100000000":{"c":"Region I","n":"Ilocos Region","z":"伊罗戈大区"},
+"1400000000":{"c":"CAR","n":"Cordillera","z":"科迪勒拉行政区"},
+"200000000":{"c":"Region II","n":"Cagayan Valley","z":"卡加延河谷大区"},
+"300000000":{"c":"Region III","n":"Central Luzon","z":"中央吕宋大区"},
+"400000000":{"c":"Region IV-A","n":"CALABARZON","z":"甲拉巴松大区"},
+"1700000000":{"c":"MIMAROPA","n":"Southwestern Tagalog","z":"民马罗巴大区"},
+"500000000":{"c":"Region V","n":"Bicol Region","z":"比科尔大区"},
+"600000000":{"c":"Region VI","n":"Western Visayas","z":"西维萨亚斯大区"},
+"1800000000":{"c":"NIR","n":"Negros Island Region","z":"内格罗斯岛大区"},
+"700000000":{"c":"Region VII","n":"Central Visayas","z":"中维萨亚斯大区"},
+"800000000":{"c":"Region VIII","n":"Eastern Visayas","z":"东维萨亚斯大区"},
+"900000000":{"c":"Region IX","n":"Zamboanga Peninsula","z":"三宝颜半岛大区"},
+"1000000000":{"c":"Region X","n":"Northern Mindanao","z":"北棉兰老大区"},
+"1100000000":{"c":"Region XI","n":"Davao Region","z":"达沃大区"},
+"1200000000":{"c":"Region XII","n":"SOCCSKSARGEN","z":"中棉兰老大区"},
+"1300000000":{"c":"NCR","n":"Metro Manila","z":"大马尼拉（国家首都区）"},
+"1600000000":{"c":"Region XIII","n":"Caraga","z":"卡拉加大区"},
+"1900000000":{"c":"BARMM","n":"Bangsamoro","z":"邦萨摩洛自治区"}
+}

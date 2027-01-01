@@ -44,16 +44,37 @@
 
 ## 更新数据
 
-原始数据和抓取脚本在 `tools/raw.tar.gz`（只在本机，不上传），手工核实的内容在 `tools/src/*.json`。
+`db/*.json` 是唯一的数据源，一行一条记录，直接用文本编辑器改。改完运行（只需要 Python 3，不到一秒）：
 
 ```bash
-mkdir -p /tmp/phg && tar xzf tools/raw.tar.gz -C /tmp/phg
+python3 build.py
 ```
 
 ```bash
-cd /tmp/phg && python3 ~/Desktop/ph-gov-map/tools/build_data.py $PWD ~/Desktop/ph-gov-map && python3 ~/Desktop/ph-gov-map/tools/build_out.py $PWD ~/Desktop/ph-gov-map && python3 verify.py
+python3 tests/run.py
 ```
 
-- 有人上任或离任：市镇长改 `tools/src/changes.json`，部门负责人改 `tools/src/offices.json`，内阁和机构改 `tools/src/national.json`，再运行上面的命令。
-- 头像：先运行 `dl4.py 0` 补下载原图，再运行 `build_img.py`（需要 Pillow；人脸裁切用 macOS 自带的 Vision）。维基共享资源限流很严，脚本会自动等待。
-- `verify.py` 会把网站文件逐条对照 COMELEC 原始计票；`mislink.py` 和 `dupes.py` 检查同名错配（例如议员被连到同名歌手）。每次更新后都要运行。
+| 要改什么 | 改哪里 |
+|---|---|
+| 市镇长、副市镇长、议员 | `db/towns.json` |
+| 省长、副省长、省议员 | `db/provinces.json` |
+| 总统、内阁、参议院、最高法院 | `db/national.json` |
+| 众议员 | `db/districts.json` |
+| 部门负责人和电话、村长 | `db/offices.json`、`db/captains.json` |
+| 履历、生卒、亲属、头像 | `db/people.json`（照片出处在 `db/credits.json`） |
+| 家族、财团、政党 | `db/families.json`、`db/groups.json`、`db/parties.json` |
+
+`index.html`、`sw.js` 和 `data/` 由 `build.py` 生成，不要手改。网页代码在 `src/`，文字在 `src/text.txt`。
+
+## 测试
+
+每个修过的 bug 都写成了一条性质：不是检查某一个人、某一页，而是对所有记录、所有页面，或随机的点击、窗口大小、文件到达顺序都必须成立。需要 Google Chrome。
+
+```bash
+python3 tests/run.py --bugs
+```
+
+这条命令把旧 bug 逐个放回去，确认对应的测试真的会报错。清单在 `tests/bugs.py`。
+
+- 每次运行用不同的随机样本；失败时会显示 `seed`，用 `SEED=… python3 tests/run.py` 可以重现。
+- 新加的头像如果文件名里没有本人的名字，先看照片确认，再把编号加进 `tests/reviewed.txt`。

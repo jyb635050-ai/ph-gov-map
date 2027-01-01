@@ -58,10 +58,10 @@
   const past = u => { const a = pair(u).map(hist).filter(Boolean); return sect('hist', V(u) ? card(a) : a.map(x => card(x)).join(GAP)) }, rep = k => { const r = d.dist[k]; return r.p ? man(r.p, `${esc(nm(r))} · ${esc(party(r.pa))}`) : row(t('vacant'), esc(nm(r)), { av: av(0, '?') }) };
   function office(o) {
     const b = `<b>${o.n ? esc(join([o.r, o.n], ' ')) : `<i>${t('noname')}</i>`}</b>`;
-    return `<div class="ofc"><div class="ic"><svg viewBox="0 0 24 24">${(P.text['i_' + o.k] || P.text.i_interior)[0]}</svg></div><div class="m">${o.pid ? `<button data-p="${o.pid}">${b}</button>` : b}${[esc(two(o.o)), esc(two(o.d)), join([esc(o.tel), o.mail && link([o.mail, 'mailto:' + o.mail])])].map(x => x && `<p>${x}</p>`).join('')}<p class="s">${join([t('asof', date(o.as)), (o.st === 'old' || o.as < '2026') && tag('older', 'warn'), o.st === 'unk' && tag('conflict', 'warn'), link(o.src)])}</p></div></div>`;
+    return `<div class="ofc">${o.im ? av(0, o.n, o.im) : `<div class="ic"><svg viewBox="0 0 24 24">${(P.text['i_' + o.k] || P.text.i_interior)[0]}</svg></div>`}<div class="m">${o.pid ? `<button data-p="${o.pid}">${b}</button>` : b}${[esc(two(o.o)), esc(two(o.d)), esc(o.tel), o.mail && link([o.mail, 'mailto:' + o.mail])].map(x => x && `<p>${x}</p>`).join('')}<p class="s">${join([t('asof', date(o.as)), (o.st === 'old' || o.as < '2026') && tag('older', 'warn'), o.st === 'unk' && tag('conflict', 'warn'), link(o.src)])}</p></div></div>`;
   }
   const offices = (u, k) => { const o = (d.off[u] || {}).items || []; return sect(k, card(o.map(office)), o.length) };
-  const villages = (id, v, n) => { const cap = (d.cap[id] || {}).cap || {}, a = v.b.map(b => slim(b[1], esc(cap[b[1]]), { go: `/b/${id}/${b[0]}` })), rest = a.splice(40); return sect('bgys', (v.b.length > 12 ? find() : '') + card(a, rest[0] && `<button class="more" data-more>${t('more', v.b.length)}</button>`) + (rest[0] ? `<template>${rest.join('')}</template>` : ''), n) };
+  const villages = (id, v, n) => { const { cap = {}, at = {} } = d.cap[id] || {}, a = v.b.map(b => slim(b[1], join([esc(cap[b[1]]), at[b[1]] && t('asof', date(at[b[1]].as))]), { go: `/b/${id}/${b[0]}` })), rest = a.splice(40); return sect('bgys', (v.b.length > 12 ? find() : '') + card(a, rest[0] && `<button class="more" data-more>${t('more', v.b.length)}</button>`) + (rest[0] ? `<template>${rest.join('')}</template>` : ''), n) };
 
   /* ---- the map side: every page also says what the map should show (sel, lit, sites, bgy, box) */
   const recent = () => { let r; try { r = JSON.parse(store('recent')) } catch (e) { } return (Array.isArray(r) ? r.map(Number) : []).filter(x => x !== ALWAYS && (L(x) || files.core !== HERE)).concat(ALWAYS) }, remember = id => store('recent', JSON.stringify([...new Set([id, ...recent()])].filter(x => x !== ALWAYS).slice(0, 3)));
@@ -85,15 +85,15 @@
       return {
         html: head(nm(l), second(l) && l.n, nm(V(p))) + size(l) + GAP + card(pair(id).map(lead)) + fine(pair(id).map(x => `${role(x.k, id)} ${proof(x)}`).join('　')) + offices(id, 'offices') + (X.note ? note(esc(pick(X.note.zh, X.note.en))) : '')
           + sect('chain', card(man(d.nat.top[0], t('president')), local(p, 'm') && man(V(p).m.id, `${esc(nm(V(p)))} · ${t('mP')}`), (l.ds || []).map(rep)))
-          + sect(l.ct ? 'council' : 'councilT', co.map(c => card(co[1] && c[0] && slim('', esc(c[0])), c[1].map(x => slim(x[0], tagP(x[1]), { av: av(0, x[0], x[2]) })))).join(GAP)) + sect('exoff', card((X.ex || []).map(x => row(x.n, esc(two(x.o)), { av: av(0, x.n, x.im) }))))
+          + sect(l.ct ? 'council' : 'councilT', co.map(c => card(co[1] && c[0] && slim('', esc(c[0])), c[1].map(x => slim(x[0], [tagP(x[1]), x[3] && `<span class="wrap">${esc(two(x[3]))}</span>`], { av: av(0, x[0], x[2]) })))).join(GAP)) + sect('exoff', card((X.ex || []).map(x => row(x.n, [esc(two(x.o)), x.d && `<span class="wrap">${esc(two(x.d))}</span>`], { av: av(0, x.n, x.im) })))) + (X.src ? fine(source(link(X.src))) : '')
           + past(id) + (v ? villages(id, v, v.b.length) + (cap ? fine(`${t('capAs', date(cap.as))} · ${link(cap.src)}`) : '') : '') + elect(1) + origins(), sel: 'l' + id, bgy: id
       };
     },
     b(id, b) {
       const v = use('bgy/' + id) && d.bgy[id], x = v && v.b.find(y => y[0] === b); if (!x) return files['bgy/' + id] === LOADING ? 0 : pages.l(id);
-      const S = d.cap[id] || {}, [cap, n] = ['cap', 'note'].map(k => (S[k] || {})[x[1]]), m = local(id, 'm'); use('d/' + L(id).p); remember(id);
+      const S = d.cap[id] || {}, [cap, n, at] = ['cap', 'note', 'at'].map(k => (S[k] || {})[x[1]]), seat = { ...((d.off[id] || {}).ex || []).find(e => e.n === cap), ...at }, m = local(id, 'm'); use('d/' + L(id).p); remember(id);
       return {
-        up: above(id), name: x[1], html: head(x[1], pick('村（Barangay）', 'Barangay'), nm(L(id))) + sect('captain', cap ? card(row(cap, t('capAs', date(S.as)), { av: av(0, cap) })) + (n ? note(`${esc(pick(n.zh, n.en))} ${link(n.src)}`, 'warn') : '') + fine(source(link(S.src))) : note(t('noCap')))
+        up: above(id), name: x[1], html: head(x[1], pick('村（Barangay）', 'Barangay'), nm(L(id))) + sect('captain', cap ? card(row(cap, t('capAs', date(seat.as || S.as)), { av: av(0, cap, seat.im) })) + (n ? note(`${esc(pick(n.zh, n.en))} ${link(n.src)}`, 'warn') : '') + fine(source(link(at ? [S.src[0], at.url] : S.src))) : note(t('noCap')))
           + (m ? sect(role('m', id), card(row(m.n, tagP(m.p), { p: m.ref, av: av(m.id, m.n) }))) : '') + note(`<b>${t('nextBgy')}</b> ${date(VOTE_B)}`) + villages(id, v), sel: 'b' + b, box: [`b${id}/${b}`], max: 15, bgy: id
       };
     },
@@ -121,7 +121,7 @@
       + GAP + card(facts && `<dl class="kv">${facts}</dl>`) + (r.x || []).map(x => fine(esc(two(x)))).join('')
       + sect('career', past[0] ? `<div class="card car">${past.map(([en, a, b, z]) => `<div class="${!b && !r.d && a ? 'on' : ''}"><b>${esc(pick(z, '') || en)}</b>${pick(z, '') ? `<time class="en">${esc(en)}</time>` : ''}<time>${a || b ? `${date(a) || '…'} – ${b && b !== 'now' ? date(b) : r.d ? '…' : t('present')}` : ''}</time></div>`).join('')}</div>` : card((r.pj || []).map(x => slim(x))))
       + (o && hist(o) ? sect('hist', card(hist(o))) + (o.ts ? fine(t('termTs')) : '') : '') + sect('family', card(['sp', 'pt', 'ch', 'sb', 'rl'].map(k => kin(r, k)).flat())) + (at ? note(t('noBio')) : '')
-      + fine(`${source(o && COMELEC, r.w && `${wiki(r.w === 1 ? r.n : r.w, 'Wikipedia')} ${r.ts || ''}`)}${cr ? `<br>${t('photo')}: ${esc(cr[0])} · ${link([cr[1], cr[2]])}` : ''}${r.w ? `<br>${t('wikiBio')}` : ''}`);
+      + fine(`${source(o && COMELEC, ...(r.src || []).map(link), r.w && `${wiki(r.w === 1 ? r.n : r.w, 'Wikipedia')} ${r.ts || ''}`)}${cr ? `<br>${t('photo')}: ${esc(cr[0])} · ${link([cr[1], cr[2]])}` : ''}${r.w ? `<br>${t('wikiBio')}` : ''}`);
   }
 
   /* ---- national government */

@@ -54,7 +54,7 @@ class Page:
     """one Chrome with one tab, driven over its debugging port"""
     def __init__(self, url='', size=(1440, 900), still=True):
         self.dir = tempfile.mkdtemp(); self.n, self.errors = 0, []; OPEN.append(self)
-        self.p = subprocess.Popen([CHROME, '--headless=new', '--user-data-dir=' + self.dir, '--no-first-run', '--remote-debugging-port=0', '--remote-allow-origins=*', '--use-angle=metal' if os.uname()[0] == 'Darwin' else '--use-gl=angle', '--host-resolver-rules=MAP tiles.openfreemap.org 127.0.0.1:9', 'about:blank'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.p = subprocess.Popen([CHROME, '--headless=new', '--user-data-dir=' + self.dir, '--no-first-run', '--remote-debugging-port=0', '--remote-allow-origins=*', '--disable-ipc-flooding-protection', '--use-angle=metal' if os.uname()[0] == 'Darwin' else '--use-gl=angle', '--host-resolver-rules=MAP tiles.openfreemap.org 127.0.0.1:9', 'about:blank'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(200):
             try: port = int(open(self.dir + '/DevToolsActivePort').readline()); tab = next(t for t in json.load(urllib.request.urlopen('http://127.0.0.1:%d/json' % port)) if t['type'] == 'page'); break
             except Exception: time.sleep(.05)
@@ -261,8 +261,8 @@ def _(part, parts):
     site, p = start(size=[(1440, 900), (390, 844)][part]); pages = ['#/', '#/gov/senate', '#/gov/house', '#/fam', '#/f/duterte'] + [h for h in pick(addresses(), 14)]
     for h in pages:
         r = p.js("""const bad=[],nap=ms=>new Promise(r=>setTimeout(r,ms)),KEYS='[data-go],[data-p],[data-do],[data-color],[data-list],[data-all],[data-more],a,input,canvas';
-          for(let i=0;i<14;i++){location.hash='%s';await nap(12);const x=Math.random()*innerWidth,y=Math.random()*innerHeight,e=document.elementFromPoint(x,y);if(!e||e.closest('#map,#fg,#cmd'))continue;const n=e.closest(KEYS),t=n===document.body?null:n,d=t?t.dataset:{};if(t&&!d.go&&!d.p)continue;
-          const now=decodeURIComponent(location.hash).slice(1).split('~'),keep='keep' in d&&innerWidth>1180&&now[1],want=d.go?d.go+(keep?'~'+keep:''):d.p?now[0]+'~'+d.p:now.join('~');e.dispatchEvent(new MouseEvent('click',{bubbles:true}));await nap(8);const got=decodeURIComponent(location.hash).slice(1);
+          for(let i=0;i<14;i++){const was=location.href,moved=new Promise(r=>addEventListener('hashchange',r,{once:true}));location.hash='%s';if(location.href!==was)await Promise.race([moved,nap(900)]);await nap(12);const x=Math.random()*innerWidth,y=Math.random()*innerHeight,e=document.elementFromPoint(x,y);if(!e||e.closest('#map,#fg,#cmd'))continue;const n=e.closest(KEYS),t=n===document.body?null:n,d=t?t.dataset:{};if(t&&!d.go&&!d.p)continue;
+          const now=decodeURIComponent(location.hash).slice(1).split('~'),keep='keep' in d&&innerWidth>1180&&now[1],want=d.go?d.go+(keep?'~'+keep:''):d.p?now[0]+'~'+d.p:now.join('~');e.dispatchEvent(new MouseEvent('click',{bubbles:true}));await nap(8);let got;for(let k=0;k<40&&(got=decodeURIComponent(location.hash).slice(1))!==want;k++)await nap(10);
           if(got!==want)bad.push([want,got,e.tagName+' '+e.textContent.slice(0,40)])}return bad""" % h.replace("'", "\\'"))
         for want, got, what in r: yield h, what, 'led to', got, 'instead of', want
     for e in p.errors[:3]: yield e
@@ -331,14 +331,17 @@ def _(part, parts):
 
 
 # ------------------------------------------------------------------ what it looks like, at any window size
+SAMENAME = next(u for u, x in load('d/401000000')['lgu'].items() if 'ts' in x['m'] and 'ts' in x['v'])        # a town with the longest remark beside the time left
+
+
 @rule('7, log, c · at any window size: nothing overlaps, sticks out, is cut off or stands off centre', parts=4)
 def _(part, parts):
     site, p = start(lang=['zh', 'en'][part % 2]); towns = pick(addresses(), 5)
-    for w in range(320 + 14 * (part // 2), 1260, 28):                      # every width, on the first page and with a family lit up
-        p.size(w, 800); r = p.js("const q=['/','/f/duterte'];location.hash=q[%d];await new Promise(r=>setTimeout(r,25));%s;return layout()" % (w // 28 % 2, lib(p)))
+    for w in [*range(321, 430, 5), *range(320 + 14 * (part // 2), 1260, 28)]:     # every width, on the first page and with a family lit up
+        p.size(w, 800); r = p.js("const q=['/','/f/duterte','/l/401002000'];location.hash=q[%d];await new Promise(r=>setTimeout(r,25));%s;return layout()" % (2 if w % 5 == 1 and w < 430 else w // 28 % 2, lib(p)))
         if r: time.sleep(.4); r = p.js(lib(p) + 'return layout()')
         for b in r: yield w, 'wide', b
-    for h in ['#/', '#/gov/senate', '#/gov/house', '#/gov/court', '#/fam', '#/f/duterte', '#/l/401028000', '#/p/401000000'] + towns:
+    for h in ['#/', '#/gov/senate', '#/gov/house', '#/gov/court', '#/fam', '#/f/duterte', '#/l/401028000', '#/l/401002000', '#/l/%s' % SAMENAME, '#/p/401000000'] + towns:
         w, t = size(); p.size(w, t); r = p.js("location.hash=%s;await new Promise(r=>setTimeout(r,160));%s;return layout()" % (json.dumps(h), lib(p)))
         if r: time.sleep(.5); r = [b for b in p.js(lib(p) + 'return layout()') if b in r]        # still so once everything has come to rest?
         for b in r: yield h, '%d×%d' % (w, t), b

@@ -60,6 +60,8 @@ BUGS = [
     ('30 · a mayor who went to Congress is still shown as mayor', 'nobody holds two elected posts', lambda d: town(d, 'Dasmariñas')['m'].update(id='jenny-barzaga')),
     ('log · the Duterte family was left out', 'four or more close relatives', lambda d: d.families.__delitem__(slice(0, None))),
     ('map · a town without a shape', 'every town and province has a shape', lambda d: setattr(d, 'load', lambda f, load=d.load: (lambda x: (x.get('geo', {}).get('l', {}).pop('401028000', 0), x)[1])(load(f)))),
+    ('32 · a mayor re-elected under a nickname is called “not verified”', 'same surname, not verified', lambda d: (town(d, 'Lubao')['m'].update(ts=1), town(d, 'Lubao')['m'].pop('t'))),
+    ('33 · a village stands under a name its town no longer uses', 'every captain belongs', lambda d: setattr(d, 'load', lambda f, load=d.load: (lambda x: ([b.__setitem__(1, 'Munlawin Sur') for b in x.get('bgy', {}).get('401002000', {}).get('b', []) if b[1] == 'Salvador Agito'], x)[1])(load(f)))),
     # ---- pages
     ('1 · a click anywhere leads to the home page', '1 · a click does what', (JS, 'document.body.dataset.page = view', "document.body.dataset.page = view; document.body.dataset.go = '/'")),
     ('1 · Escape leads to the home page', 'Escape goes one step up', (JS, 'up = trail[trail.length - 1][1]', "up = '/'")),
@@ -82,7 +84,10 @@ BUGS = [
     # ---- looks
     ('7 · the page scrolls sideways on a phone', 'at any window size', (CSS, '#tools{right:12px;gap:5px}', '#tools{right:-30px;gap:5px}')),
     ('7 · the buttons lie on the tabs on a phone', 'at any window size', (CSS, '#tabs button{padding:0 10px;font-size:12.5px}', '#tabs button{padding:0 18px;font-size:13px}')),
-    ('log · the votes break into two lines', 'at any window size', (CSS, '.vote span:last-child{white-space:nowrap}', '.vote span:last-child{max-width:60px}')),
+    ('log · the votes break into two lines', 'at any window size', (CSS, '.vote span:last-child,', '.vote span:last-child{max-width:60px}')),
+    ('34 · the time left breaks into two lines beside a long remark', 'at any window size', (CSS, ',.term span:last-child{white-space:nowrap}', '{white-space:nowrap}')),
+    ('36 · the English tabs touch the buttons on a phone 351 px wide', 'at any window size', (CSS, '@media(max-width:366px)', '@media(max-width:350px)')),
+    ('35 · the surname of a councillor is cut off', 'at any window size', (CSS, ',div.row .m b{white-space:normal}', '{white-space:normal}')),
     ('log · the initials are off centre', 'at any window size', (CSS, 'display:grid;place-items:center;font-size:calc(var(--s)*.36)', 'display:grid;align-items:center;font-size:calc(var(--s)*.36)')),
     ('c · a stretched square in the key', 'at any window size', (HTML, 'class="n sq"', 'class="n q"')),
     ('log · the chosen place hides under the top bar', 'always in the free part', (MAP, 'top: 76 + top, bottom', 'top: 0, bottom'), (MAP, 'top: 110, bottom', 'top: 0, bottom')),

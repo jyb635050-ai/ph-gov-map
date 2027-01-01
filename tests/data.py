@@ -210,6 +210,33 @@ def _():
         if 'el' in x and not re.match(r'20\d\d', x.get('s', '')): yield u, k, 'changed, no date'
 
 
+def same(names, past):
+    """is the past holder one of these names? the same first name or nickname, surname and suffix (Jr., III)"""
+    def cut(n):
+        w = fold(re.sub(r',(?! ?[JS]r).*', '', n)); w = w[1:] if len(w) > 2 and w[0] in ('datu', 'bai', 'dr', 'dra', 'atty', 'engr') else w
+        return (w[:-1], w[-1]) if w[-1] in ('jr', 'sr', 'ii', 'iii', 'iv', 'v') else (w, '')
+    (old, suffix), all_ = cut(past), [cut(n) for n in names]; first = {old[0]} | {fold(q)[0] for q in re.findall('["“](.+?)["”]', past)}
+    return old[-1] in {w[-1] for w, _ in all_} and any(w[0] in first and s == suffix for w, s in all_)
+
+
+@rule('32 · “same surname, not verified” is said only when the names on record leave it open')
+def _():
+    for u, k, x in holders():
+        if 'ts' not in x: continue
+        p = people.get(x.get('id'), {}); names = [s for s in (x.get('n'), x.get('b'), p.get('n'), p.get('f')) if s]
+        if 't' in x or not x.get('h') or any(same(names, h) for h in x['h'][0][1].split(' / ')): yield places[u]['n'], k, names, x.get('h', [None])[0]
+
+
+@rule('33 · every captain belongs to a village on the map, with a date and a source')
+def _():
+    for u, c in DB['captains'].items():
+        known = {b[1] for b in load('bgy/' + u)['bgy'][u]['b']}
+        for v in set(c['cap']) | set(c.get('at', {})) | set(c['note']):
+            if v not in known or v not in c['cap']: yield places[u]['n'], v, 'no such village'
+        for v, x in {'': dict(c, url=c['src'][1]), **c.get('at', {})}.items():
+            if not re.match(r'20\d\d-\d\d$', x['as']) or not x['url'].startswith('https://'): yield places[u]['n'], v, x
+
+
 # ------------------------------------------------------------------ texts
 @rule('11, 12, 17, 18, 20, 23 · no text carries code, a wiki tag, a broken character or an unfinished bracket')
 def _():

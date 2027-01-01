@@ -281,11 +281,12 @@ def _():
     p.close()
 
 
-@rule('search · any name typed in full, without accents or in Chinese, finds that person or place')
+@rule('40, search · any name typed in full, on the ballot or the official list, without accents or in Chinese, finds that person or place')
 def _():
     site, p = start(wait=HERE, site=Site(stub=True)); core = load('core'); jobs = []
     for i, x in pick([(i, x) for i, x in core['people'].items() if 'c' in x], 30): jobs += [(x['n'], i), (x.get('z') or x['n'], i)]
     for u, x in pick(list(core['lgu'].items()), 30): jobs += [(x['n'] + ' ' + core['prov'][str(x['p'])]['n'], '/l/' + u)]
+    towns = json.load(open(ROOT + 'db/towns.json', encoding='utf-8')); also = [(x[a], x.get('id') or k + u) for u, t in towns.items() for k in 'mv' for x in [t.get(k, {})] for a in 'bf' if a in x and x.get('st') != 'chg']; jobs += pick(also, 40)        # the nickname on the ballot, the name on the government's list
     hard = [(x['n'], i) for i, x in core['people'].items() if 'c' in x and not x['n'].isascii()]; jobs += [(re.sub('[\u0300-\u036f]', '', unicodedata.normalize('NFD', n)), i) for n, i in pick(hard, 12)]
     p.js("document.querySelector('[data-do=search]').click()")
     for q, want in jobs:
@@ -331,7 +332,7 @@ def _(part, parts):
 
 
 # ------------------------------------------------------------------ what it looks like, at any window size
-SAMENAME = next(u for u, x in load('d/401000000')['lgu'].items() if 'ts' in x['m'] and 'ts' in x['v'])        # a town with the longest remark beside the time left
+REMARK = [next(u for u, x in json.load(open(ROOT + 'db/towns.json', encoding='utf-8')).items() if k in x.get('m', {})) for k in ('tq', 'ts', 'y')]        # towns with a long remark beside the time left or under the card
 
 
 @rule('7, log, c · at any window size: nothing overlaps, sticks out, is cut off or stands off centre', parts=4)
@@ -341,7 +342,7 @@ def _(part, parts):
         p.size(w, 800); r = p.js("const q=['/','/f/duterte','/l/401002000'];location.hash=q[%d];await new Promise(r=>setTimeout(r,25));%s;return layout()" % (2 if w % 5 == 1 and w < 430 else w // 28 % 2, lib(p)))
         if r: time.sleep(.4); r = p.js(lib(p) + 'return layout()')
         for b in r: yield w, 'wide', b
-    for h in ['#/', '#/gov/senate', '#/gov/house', '#/gov/court', '#/fam', '#/f/duterte', '#/l/401028000', '#/l/401002000', '#/l/%s' % SAMENAME, '#/p/401000000'] + towns:
+    for h in ['#/', '#/gov/senate', '#/gov/house', '#/gov/court', '#/fam', '#/f/duterte', '#/l/401028000', '#/l/401002000', '#/p/401000000'] + ['#/l/' + u for u in REMARK] + towns:
         w, t = size(); p.size(w, t); r = p.js("location.hash=%s;await new Promise(r=>setTimeout(r,160));%s;return layout()" % (json.dumps(h), lib(p)))
         if r: time.sleep(.5); r = [b for b in p.js(lib(p) + 'return layout()') if b in r]        # still so once everything has come to rest?
         for b in r: yield h, '%d×%d' % (w, t), b

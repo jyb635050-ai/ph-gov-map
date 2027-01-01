@@ -227,6 +227,71 @@ def _():
         if 't' in x or not x.get('h') or any(same(names, h) for h in x['h'][0][1].split(' / ')): yield places[u]['n'], k, names, x.get('h', [None])[0]
 
 
+# ------------------------------------------------------------------ the official lists
+def official():
+    """{(place, post): {'DILG': name on the list of the Interior Department, '2025': … '2016': winner by the official count, 'terms': …}}"""
+    head, *rows = [r.split('\t') for r in open(ROOT + 'tests/official.tsv', encoding='utf-8').read().splitlines() if r[0] != '#']
+    return {(r[0], r[1]): dict(zip(head[2:], r[2:])) for r in rows}
+
+
+SMALL = {'jr', 'sr', 'ii', 'iii', 'iv', 'v', 'vi', 'de', 'la', 'del', 'dela', 'delos', 'los', 'las', 'san', 'sta', 'ma', 'maria', 'datu', 'bai'}
+LAST = ('2022', '2022–2025'), ('2019', '2019–2022'), ('2016', '2016–2019')
+
+
+def like(name, listed):
+    """(same surname?, same first name?) of a name as we write it and “SURNAME, FIRST” as it is listed; a letter may differ"""
+    have = [w for w in fold(name) if len(w) > 1]; near = lambda a, b: a == b or len(a) > 4 and len(b) > 4 and (a[:4] == b[:4] or a[-5:] == b[-5:])
+    return [any(near(a, b) for a in ([w for w in fold(s) if w not in SMALL] or fold(s)) for b in have) for s in (listed.partition(',')[::2])]
+
+
+def called(x):
+    p = people.get(x.get('id'), {}); return ' '.join(s for s in (x.get('n'), x.get('b'), x.get('f'), p.get('n'), p.get('f')) if s)
+
+
+@rule('37 · every mayor is the person on the official lists; another name on a list is shown, and a change has its date or remark')
+def _():
+    lists = official()
+    for (u, k), o in lists.items():
+        x = towns[u].get(k, {}); told = called(x) + ' ' + ' '.join(x.get('y', []))
+        if o['DILG'] and x.get('st') != 'chg' and not all(like(told, o['DILG'])): yield towns[u]['n'], k, x['n'], 'is on the list as', o['DILG']
+        if o['2025'] and not any(like(told + ' ' + x.get('el', {}).get('n', ''), o['2025'])): yield towns[u]['n'], k, x['n'], 'but elected was', o['2025']
+        if x.get('st') == 'gov' and not (o['DILG'] and x.get('v')) or x.get('st') in ('com', 'x2') and not x.get('v') or x.get('st') == 'dilg' and not o['DILG']: yield towns[u]['n'], k, 'the label promises more than there is:', x['st']
+    for u, k, x in holders():
+        if u in towns and (u, k) not in lists: yield u, k, 'not checked'
+
+
+def wins(x, o):
+    """elections won in a row, as far as the names alone tell; None: they do not"""
+    n = 1
+    for y, _ in LAST:
+        if not o[y]: return n if not any(o[y] for y, _ in LAST) else None
+        surname, first = like(called(x), o[y])
+        if not surname and not first: return n
+        if not surname or not set(fold(o[y].partition(',')[2])) & set(fold(called(x))): return None
+        n += 1
+    return n
+
+
+@rule('38 · the number of the term is the number of elections won in a row; only what the lists leave open is “not verified”')
+def _():
+    for (u, k), o in official().items():
+        x = towns[u].get(k, {})
+        if 'el' in x or 'h' not in x and 't' not in x: continue
+        n = o['terms'] or wins(x, o); t = 4 if x.get('tq') else '?' if x.get('ts') else x.get('t')
+        if str(t) != str(n): yield towns[u]['n'], k, x['n'], 'shown as term', t, 'but the lists say', n
+        before = [h[1].split(' / ')[0] for h in x.get('h', [])]
+        # the first mayors of the eight towns made in 2024 were appointed, so their first election is their first term
+        if isinstance(t, int) and t < 4 and (before[:t - 1] != [x['n']] * (t - 1) or before[t - 1:t] == [x['n']] and x['h'][t - 1][0] != '2024–2025'): yield towns[u]['n'], k, x['n'], 'term', t, 'after', before
+
+
+@rule('39 · every past holder since 2016 is the winner of that election, or stands beside the winner')
+def _():
+    for (u, k), o in official().items():
+        past = {h[0]: h[1] for h in towns[u].get(k, {}).get('h', [])}
+        for y, years in LAST:
+            if o[y] and not any(like(past.get(years, ''), o[y])): yield towns[u]['n'], k, years, past.get(years, 'nobody'), 'but elected was', o[y]
+
+
 @rule('33 · every captain belongs to a village on the map, with a date and a source')
 def _():
     for u, c in DB['captains'].items():
@@ -249,12 +314,15 @@ def _():
             elif bad.search(s) or s.count('(') != s.count(')'): yield k + at, s[:90]
 
 
-@rule('11, 12, 17, 18 · names are names: letters only, no remark in brackets')
+@rule('11, 12, 17, 18, 41 · names are names: letters only, no remark in brackets')
 def _():
     ok = re.compile(r"^[A-Za-zÀ-ÿŁłŞşĞğİı’'ʻ.,\- “”\"]+$")
     for at, s in [(i, p['n']) for i, p in people.items()] + [((u, k), x['n']) for u, k, x in holders() if 'n' in x]:
         if s != 'F4 Fornoles' and (not ok.match(s) or len(s) > 60): yield at, s                     # that one is on the ballot
-    odd = re.compile(r' [.,]|,,|\b(jr|sr|JR|SR|Ii|Iii)\b|^[a-z]|\.[a-z]|(?<![A-Z])[A-Z]{4,}[a-z]|\b(?!ASEAN)[A-Z]{5,}\b')     # badly spelled
+    odd = re.compile(r' [.,]|,,|\b(jr|sr|JR|SR|Ii|Iii)\b|^[a-z]|\.[a-z]|(?<![A-Z])[A-Z]{4,}[a-z]|\b(?!ASEAN)[A-Z]{5,}\b|(?<![\w\'’])(?!Mr|Dr|Jr|Sr|Ng|Mc|St)[B-DF-HJ-NP-TV-XZ][b-df-hj-np-tv-xz](?![\w.\'’])')     # badly spelled; initials such as JP in small letters
+    for u, x in towns.items():                    # “Nonoy Rey Lakas Sto. Domingo”: the party slipped into the name
+        for c in [c for _, seats in x.get('co', []) for c in seats]:
+            if not c[1] and {w.upper() for w in c[0].split()[1:-1] if len(w) > 2} & set(DB['parties']): yield u, c
     for u, x in places.items():
         for s in [x[k][a] for k in 'mv' for a in 'nb' if a in x.get(k, {})] + [h[1] for k in 'mv' for h in x.get(k, {}).get('h', [])] + [c[0] for d in x.get('co', []) for c in d[1]]:
             if odd.search(s): yield u, s

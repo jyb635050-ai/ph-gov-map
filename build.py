@@ -67,7 +67,10 @@ def site():
     nat['home'] = [[i, people[i]['c'][0][0]] for i in nat['top']] + [[next(r[0] for r in nat['senate'] if r[5] and r[5][0] == 'Senate President'), 'SENL'], [nat['house'][0][0], 'REPL'], [nat['court'][0][0], 'SC']]
     light, out = ('n', 'z', 'i', 'pa', 'c', 'fm', 'gp'), {}
     face = {i: only(p, *light) for i, p in people.items()}
-    town = lambda u: dict(only(u, 'n', 'z', 'ct', 'pop', 'km', 'p', 'ds'), **{a: only(u[a], 'n', 'p', 'id', 't') for a in 'mv' if a in u})
+    def post(x):                                  # with the words of the other names of this person, for the search
+        other = [w for w in dict.fromkeys((x.get('b', '') + ' ' + x.get('f', '')).split()) if len(w.strip('.')) > 1 and w not in x['n']]
+        return dict(only(x, 'n', 'p', 'id', 't'), **({'a': ' '.join(other)} if other else {}))
+    town = lambda u: dict(only(u, 'n', 'z', 'ct', 'pop', 'km', 'p', 'ds'), **{a: post(u[a]) for a in 'mv' if a in u})
     core = dict(reg=DB['regions'], prov={k: {a: b for a, b in v.items() if a != 'bd'} for k, v in provinces.items()}, dist=DB['districts'], nat=nat, off=DB['offices'],
                 cap=DB['captains'], party=DB['parties'], lgu={k: town(u) for k, u in towns.items()}, people=face)
     first = dict(reg=core['reg'], nat=only(nat, 'home', 'regions'), party=DB['parties'], lgu={'401028000': core['lgu']['401028000']}, people={i: face[i] for i in [h[0] for h in nat['home']] + [towns['401028000']['m']['id']]})

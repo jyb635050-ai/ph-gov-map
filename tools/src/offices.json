@@ -1,0 +1,354 @@
+{
+"401028000": {
+"note": {
+"en": "City Hall: Gov. Malvar St., Poblacion 1 · Mon–Fri 8:00–17:00 · (043) 784-8022 · cio@cityofstotomas.gov.ph · hotline #2526 / (043) 287-2526",
+"zh": "市政厅：Gov. Malvar St., Poblacion 1 · 周一至周五 8:00–17:00 · (043) 784-8022 · cio@cityofstotomas.gov.ph · 热线 #2526 / (043) 287-2526"
+},
+"items": [
+{
+"k": "police",
+"o": [
+"Chief of Police, Sto. Tomas City Police Station",
+"圣托马斯市警察局长"
+],
+"n": "Marlon Cabataña",
+"r": "PLtCol",
+"as": "2026-10",
+"tel": "0998-598-5706",
+"src": [
+"Manila Times 2026-10-17",
+"https://www.manilatimes.net/2026/10/17/regions/p200k-up-for-capture-of-barangay-chairs-killer/2447501"
+]
+},
+{
+"k": "fire",
+"o": [
+"City Fire Marshal, Sto. Tomas City Fire Station",
+"圣托马斯市消防局长"
+],
+"n": "Romie Javier Tungpalan",
+"r": "FCInsp",
+"as": "2025",
+"st": "old",
+"tel": "(043) 778-3243 · (043) 783-1253 · 0915-602-1987",
+"src": [
+"BFP CALABARZON Directory 2025",
+"https://region4a.bfp.gov.ph/bfp-calabarzon-directory/"
+]
+},
+{
+"k": "tax",
+"o": [
+"Revenue District Officer, BIR RD 59 – East Batangas",
+"税务局 BIR 第59税区（东八打雁）主任"
+],
+"n": "Miguel Morada Jr.",
+"as": "2026-11",
+"d": [
+"Covers Santo Tomas. Assistant RDO: Lani Gameng",
+"管辖圣托马斯。副主任：Lani Gameng"
+],
+"src": [
+"BIR Weekender Briefs, vol. 17",
+"https://www.bir.gov.ph/weekender-briefs"
+]
+},
+{
+"k": "zone",
+"o": [
+"Officer-in-Charge, PEZA – First Philippine Industrial Park I & II",
+"PEZA 驻 FPIP 一、二期代理负责人"
+],
+"n": "Allan P. Datahan",
+"as": "2025-07",
+"st": "old",
+"mail": "fpip@peza.gov.ph",
+"src": [
+"PEZA telephone directory, Jul 2025",
+"https://www.peza.gov.ph/"
+]
+},
+{
+"k": "zone",
+"o": [
+"Acting Zone Manager, PEZA – Light Industry & Science Park III",
+"PEZA 驻 LISP III 代理园区经理"
+],
+"n": "Nestor D. Santiaguel Jr.",
+"as": "2025-07",
+"st": "old",
+"tel": "(049) 531-2617",
+"mail": "lisp3@peza.gov.ph",
+"src": [
+"PEZA telephone directory, Jul 2025",
+"https://www.peza.gov.ph/"
+]
+},
+{
+"k": "park",
+"o": [
+"President & COO, First Philippine Holdings (owner of FPIP with Sumitomo)",
+"FPH 总裁兼首席运营官（FPIP 由 FPH 与住友商事合资）"
+],
+"n": "Francis Giles B. Puno",
+"pid": "Francis Giles Puno",
+"as": "2026-12",
+"d": [
+"First Philippine Industrial Park (FPIP), Brgy. Santa Anastacia / Ulango. FPH chairman & CEO: Federico “Piki” Lopez",
+"第一菲律宾工业园 FPIP。FPH 董事长兼 CEO：Federico “Piki” Lopez（Lopez 家族）"
+],
+"src": [
+"GMA News 2026-04-06",
+"https://www.gmanetwork.com/news/money/economy/982694/marcos-expansion-first-philippine-industrial-park-ii-batangas/story/"
+]
+},
+{
+"k": "park",
+"o": [
+"President & CEO, Science Park of the Philippines (owner of LISP III)",
+"Science Park of the Philippines 总裁兼 CEO（LISP III 业主，ICCP 集团）"
+],
+"n": "Richard Albert I. Osmond",
+"as": "2025-06",
+"st": "old",
+"d": [
+"Light Industry & Science Park III, Brgy. Santa Anastacia / San Rafael",
+"轻工业科技园三期 LISP III"
+],
+"src": [
+"Science Park news 2025-06-06",
+"https://sciencepark.com.ph/news/science-park-of-the-philippines-pioneering-sustainable-growth-in-strategic-hubs/"
+]
+},
+{
+"k": "drrm",
+"o": [
+"City Disaster Risk Reduction & Management Office (CDRRMO)",
+"市防灾减灾办公室 CDRRMO"
+],
+"n": null,
+"as": "2026-11",
+"tel": "(043) 784-8432 · 0917-138-6643",
+"src": [
+"City website",
+"https://cityofstotomas.gov.ph/contact/"
+]
+}
+],
+"ex": [
+{
+"o": [
+"President, Liga ng mga Barangay",
+"村长联盟主席（市议会当然议员）"
+],
+"n": "Ladislao Malijan",
+"im": "st-official-photo-hon-ladislao-malijan"
+},
+{
+"o": [
+"President, SK Federation",
+"青年理事会联盟主席（市议会当然议员）"
+],
+"n": "Angel Faye Parra",
+"im": "st-official-photo-hon-angel-faye-parra"
+}
+]
+},
+"401000000": {
+"items": [
+{
+"k": "police",
+"o": [
+"Provincial Director, Batangas Police Provincial Office",
+"八打雁省警察局长"
+],
+"n": "Oliver B. Ebora",
+"r": "PCol",
+"as": "2026-12",
+"src": [
+"Daily Tribune 2026-12-25",
+"https://tribune.net.ph/2026/12/25/regional-most-wanted-in-rape-case-arrested-in-laguna"
+]
+},
+{
+"k": "trade",
+"o": [
+"Provincial Director, DTI Batangas",
+"贸工部 DTI 八打雁省主任"
+],
+"n": "Leila M. Cabreros",
+"as": "2026-10",
+"src": [
+"DTI Directory of Key Officials, 6 Oct 2026",
+"https://dtiwebfiles.s3.ap-southeast-1.amazonaws.com/Directory/DTI+Directory+of+Key+Officials+as+of+06+October+2026.pdf"
+]
+},
+{
+"k": "labor",
+"o": [
+"Provincial Director, DOLE Batangas",
+"劳工部 DOLE 八打雁省主任"
+],
+"n": "Predelma M. Tan",
+"as": "2025-10",
+"st": "old",
+"src": [
+"PIA 2025-10-03",
+"https://pia.gov.ph/news/dole-university-of-batangas-team-up-to-open-job-placement-hub-for-students-graduates/"
+]
+},
+{
+"k": "interior",
+"o": [
+"OIC Provincial Director, DILG Batangas",
+"内政部 DILG 八打雁省代理主任"
+],
+"n": "Robinson Maac",
+"as": "2026",
+"st": "unk",
+"d": [
+"Sources conflict: one 2026 article names Abigail N. Andres",
+"来源有冲突：另有 2026 年文章写作 Abigail N. Andres"
+],
+"src": [
+"DILG Batangas page",
+"https://www.facebook.com/dilgbatangas/"
+]
+},
+{
+"k": "customs",
+"o": [
+"District Collector, Port of Batangas (Bureau of Customs)",
+"海关 八打雁港关长"
+],
+"n": "Carmelita Talusan",
+"as": "2026-10",
+"src": [
+"Morning Standard 2026-10-20",
+"https://www.morningstandardph.com/2026/10/20/%E2%82%B124-54-billion-revenue-blitz-talusans-batangas-port-smashes-all-time-collection-record/"
+]
+}
+]
+},
+"401014000": {
+"items": []
+},
+"400000000": {
+"items": [
+{
+"k": "police",
+"o": [
+"Regional Director, Police Regional Office 4A",
+"4A 大区警察总监"
+],
+"n": "Dominic L. Baccay",
+"r": "PBGen",
+"as": "2026-12",
+"src": [
+"Daily Tribune 2026-12-29",
+"https://tribune.net.ph/2026/12/29/325-most-wanted-persons-among-858-arrested-in-calabarzon"
+]
+},
+{
+"k": "fire",
+"o": [
+"Acting Regional Director, BFP Region IV-A",
+"4A 大区消防局代理局长"
+],
+"n": "Bernard Rosete",
+"r": "FSSupt",
+"as": "2026-12",
+"src": [
+"The Chronicle 2026-12",
+"https://thechronicle.com.ph/bfp-calabarzon-activates-emergency-operations-center-for-holiday-safety/"
+]
+},
+{
+"k": "trade",
+"o": [
+"Regional Director, DTI Region IV-A",
+"贸工部 DTI 4A 大区主任"
+],
+"n": "Marissa C. Argente",
+"as": "2026-10",
+"src": [
+"DTI Directory of Key Officials, 6 Oct 2026",
+"https://dtiwebfiles.s3.ap-southeast-1.amazonaws.com/Directory/DTI+Directory+of+Key+Officials+as+of+06+October+2026.pdf"
+]
+},
+{
+"k": "labor",
+"o": [
+"OIC Regional Director, DOLE Region IV-A",
+"劳工部 DOLE 4A 大区代理主任"
+],
+"n": "Nepomuceno A. Leaño II",
+"as": "2026-09",
+"src": [
+"Daily Tribune 2026-09-28",
+"https://tribune.net.ph/2026/09/28/lea%C3%B1o-named-dole-calabarzon-oic-regional-director"
+]
+},
+{
+"k": "interior",
+"o": [
+"Regional Director, DILG Region IV-A",
+"内政部 DILG 4A 大区主任"
+],
+"n": "Ariel O. Iglesia",
+"as": "2026",
+"src": [
+"DILG CALABARZON",
+"https://calabarzon.dilg.gov.ph/cart-directory/"
+]
+},
+{
+"k": "env",
+"o": [
+"Regional Director, EMB CALABARZON",
+"环境管理局 EMB 4A 大区主任"
+],
+"n": "Joe Amil M. Salino",
+"as": "2026-09",
+"src": [
+"EMB MIMAROPA 2026-09",
+"https://mimaropa.emb.gov.ph/rd-joe-amil-m-salino-bids-farewell-to-emb-mimaropa-after-reassignment-to-emb-calabarzon-2/"
+]
+},
+{
+"k": "tax",
+"o": [
+"Regional Director, BIR RR 9A – CaBaMiRo",
+"税务局 BIR 9A 大区主任（甲米地·八打雁·民都洛·朗布隆）"
+],
+"n": "Josephine Virtucio",
+"as": "2026-11",
+"d": [
+"Assistant regional director: Wilmer Dekit",
+"副主任：Wilmer Dekit"
+],
+"src": [
+"BIR Weekender Briefs, vol. 17",
+"https://www.bir.gov.ph/weekender-briefs"
+]
+},
+{
+"k": "tax",
+"o": [
+"Regional Director, BIR RR 9B – LaQueMar",
+"税务局 BIR 9B 大区主任（内湖·奎松·马林杜克）"
+],
+"n": "Christine Juliet Chua",
+"as": "2026-12",
+"d": [
+"Assistant regional director: Nasrollah Conding",
+"副主任：Nasrollah Conding"
+],
+"src": [
+"BIR Weekender Briefs, vol. 17",
+"https://www.bir.gov.ph/weekender-briefs"
+]
+}
+]
+}
+}

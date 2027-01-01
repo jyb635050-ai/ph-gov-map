@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>菲律宾政府关系图 · Who Holds Office</title>
+<meta name="description" content="Map of who holds public office in the Philippines, from barangay to Malacañang.">
+<meta name="theme-color" content="#f5f5f7">
+<script>
+(function(){var d=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
+var t=g('phg-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');d.dataset.theme=t;
+var q=/[?&]lang=(en|zh)/.exec(location.search),l=(q&&q[1])||g('phg-lang')||(/^zh/i.test(navigator.language)?'zh':'en');d.lang=l==='zh'?'zh-CN':'en';
+window.PHG={d:{},_w:{},lang:l};['geo','people','lgu','lgud','org','fam','faces','cred'].forEach(function(k){PHG[k]=function(v){PHG.d[k]=v;if(PHG.onload)PHG.onload(k)}});
+PHG.bgy=function(v){PHG.d['b'+v.id]=v;var f=PHG._w[v.id];if(f)f(v)}})();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231d1d1f%27/%3E%3Ccircle cx=%2716%27 cy=%2712.5%27 r=%274.6%27 fill=%27%23fff%27/%3E%3Cpath d=%27M7.5 25.5c.6-5 4-7.5 8.5-7.5s7.9 2.5 8.5 7.5%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="map" aria-label="Map"></div>
+
+<header id="top">
+  <nav id="tabs" class="seg glass" role="tablist">
+    <i class="thumb"></i>
+    <button data-view="map" role="tab" data-t="tabMap"></button>
+    <button data-view="gov" role="tab" data-t="tabGov"></button>
+    <button data-view="fam" role="tab" data-t="tabFam"></button>
+  </nav>
+  <div id="tools">
+    <button id="bsearch" class="ib glass" data-ta="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20.5 20.5"/></svg></button>
+    <button id="blang" class="ib glass txt" data-ta="lang"></button>
+    <button id="btheme" class="ib glass" data-ta="theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg></button>
+  </div>
+</header>
+
+<aside id="panel" class="glass">
+  <div id="grab"><i></i></div>
+  <div id="crumb"></div>
+  <div id="pbody" class="scroll"></div>
+</aside>
+
+<div id="mapui">
+  <div id="colorby" class="seg glass small" role="radiogroup">
+    <i class="thumb"></i>
+    <button data-color="party" role="radio" data-t="cParty"></button>
+    <button data-color="family" role="radio" data-t="cFamily"></button>
+    <button data-color="term" role="radio" data-t="cTerm"></button>
+  </div>
+  <div id="legend" class="glass"></div>
+  <div id="zoom" class="glass"><button id="zin" data-ta="zin"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" data-ta="zout"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zhome" data-ta="zhome"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+</div>
+<div id="tip" class="glass" hidden></div>
+<div id="focus" class="glass" hidden></div>
+
+<main id="gov" class="page scroll" hidden></main>
+<main id="fam" class="page" hidden></main>
+
+<aside id="sheet" class="glass" aria-hidden="true"><button id="sx" class="x" data-ta="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="sbody" class="scroll"></div></aside>
+
+<div id="cmd" hidden><div class="veil"></div><div class="box glass"><div class="q"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20.5 20.5"/></svg><input id="qi" type="search" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div><div id="qr" class="scroll"></div></div></div>
+<div id="boot"><i></i></div>
+
+<script src="vendor/maplibre-gl.js" defer></script>
+<script src="data/geo.js" defer></script>
+<script src="data/lgu.js" defer></script>
+<script src="data/org.js" defer></script>
+<script src="data/people.js" defer></script>
+<script src="i18n.js" defer></script>
+<script src="map.js" defer></script>
+<script src="graph.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

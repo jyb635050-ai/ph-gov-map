@@ -29,6 +29,7 @@ councilT = Town council | 镇议会
 exoff = Ex-officio members | 当然议员
 notListed = Elected, but not on the Interior Department list; the reason was not found | 已当选，但不在内政部名单上，原因未查到
 byRight = Not elected, but on the Interior Department list; usually the representative of the indigenous peoples | 非选举产生，见于内政部名单，通常是原住民代表
+exBoard = The provincial heads of the village chiefs, the councilors and the youth councils sit on the board as well; no reliable national list of them was found | 村长、市镇议员和青年议会的省级代表也是当然议员，没有查到可靠的全国名单
 noCo = Neither the official count nor the Interior Department list has the councilors of this town | 官方计票和内政部名单都没有这个镇的议员
 offices = Agencies and industrial parks | 政府部门与园区
 officesR = Regional offices | 大区部门

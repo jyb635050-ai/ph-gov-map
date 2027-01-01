@@ -39,12 +39,12 @@ h2{font-size:12.5px;font-weight:600;color:var(--tx2);margin:24px 0 8px;display:f
 button.row:hover,.lead:hover,button.t:hover{background:var(--fill)}button.row:active{background:var(--fill2)}
 .card .row+.row::before,.ofc+.ofc::before,.lead+.lead::before{content:"";position:absolute;left:var(--in,14px);right:0;top:0;height:.5px;background:var(--line)}
 button.row::after{content:"";width:6px;height:6px;margin:0 2px;border:solid var(--tx3);border-width:1.7px 1.7px 0 0;transform:rotate(45deg);flex:none}
-.row .m{flex:1;min-width:0}.row .m b,.row .m span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .m b{font-weight:590;font-size:14.5px;letter-spacing:-.01em}.row .m span{font-size:12.5px;color:var(--tx2)}.row .m .party{display:inline-flex}.row .m .wrap,div.row .m b{white-space:normal}
+.row .m{flex:1;min-width:0}.row .m b,.row .m span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .m b{font-weight:590;font-size:14.5px;letter-spacing:-.01em}.row .m span{font-size:12.5px;color:var(--tx2)}.row .m .party{display:inline-flex}.row .m .wrap,div.row .m>*,div.row .party{white-space:normal}
 .row .e{font-size:12px;color:var(--tx3);flex:none;font-variant-numeric:tabular-nums}
 .row.slim{min-height:42px;padding:6px 12px}.row.slim .m b{font-weight:500;font-size:14px}.slim .av,.t .av{--s:30px}.row.slim:has(.av){--in:54px}
 .zn{font-weight:400;color:var(--tx2);font-size:13px;margin-left:7px}
 .av{--s:38px;width:var(--s);height:var(--s);border-radius:50%;flex:none;background:var(--avb);color:var(--avt);display:grid;place-items:center;font-size:calc(var(--s)*.36);font-weight:600;overflow:hidden;letter-spacing:0}.av img{width:100%;height:100%;object-fit:cover;display:block}
-.party,.pc div .party{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.party::before,#legend span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.party,.pc div .party{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.party::before,#legend span::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
 .tag,.pc div .tag{display:inline-block;font-size:11px;font-weight:500;padding:1.5px 7px;border-radius:6px;background:var(--fill2);color:var(--tx2);white-space:nowrap}.tag.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}.pc div .tag.warn,.tag.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
 /* office-holder card */
 .lead{display:block;width:100%;padding:14px;transition:background .15s;text-align:left;position:relative}.lead .h{display:flex;gap:14px;align-items:center;font-size:12.5px;color:var(--tx2)}.lead .av{--s:58px}.lead .h div{min-width:0}.lead .h em,.lead .h b{display:block}.lead .h b{font-size:17px;font-weight:650;letter-spacing:-.016em;line-height:1.25;color:var(--tx)}

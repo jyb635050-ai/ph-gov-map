@@ -4,6 +4,7 @@ JS, CSS, HTML, MAP, GRAPH = 'src/app.js', 'src/style.css', 'src/index.html', 'sr
 
 
 def town(d, n): return next(x for x in d.towns.values() if x['n'] == n)
+def prov(d, n): return next(x for x in d.provinces.values() if x['n'] == n)
 def put(path, v):
     """put('people/bongbong-marcos/b', '…') changes one value of the database"""
     def change(d):
@@ -45,7 +46,7 @@ BUGS = [
     ('22 · a statue as a portrait', 'the photo is of the person', lambda d: d.DB['credits'][d.people['bongbong-marcos']['i']].__setitem__(2, 'https://commons.wikimedia.org/wiki/File:Bongbong_Marcos_statue.jpg')),
     ('14 · a date of death was overlooked', 'dates are real dates', lambda d: d.people['ferdinand-marcos'].update(d='1950-01-01')),
     ('15 · a portrait without a file', 'every portrait has', put('people/bongbong-marcos/i', '000000000000')),
-    ('16 · the provincial boards are gone', 'every real province has', lambda d: [x.pop('bd', 0) for x in d.provinces.values()]),
+    ('16 · the provincial boards are gone', 'every real province has', lambda d: [x.pop('co', 0) for x in d.provinces.values()]),
     ('16 · the build goes on without an input', 'when any input is missing', file('build.py', "DB = {f: json.loads(read('db/%s.json' % f))", "DB = {f: json.loads(read('db/%s.json' % f)) if os.path.exists(ROOT + 'db/%s.json' % f) else {}")),
     ('17, 18 · half a footnote in a name', 'names are names', lambda d: town(d, 'Tubigon')['m'].update(n='Marlon R. Amila<ref>{{cite web')),
     ('41 · the initials of a mayor in small letters', 'names are names', lambda d: town(d, 'Dumanjug')['m'].update(b='Cd Gica')),
@@ -53,10 +54,15 @@ BUGS = [
     ('42 · only the first councillors of a city with several districts are shown', '42 · a council is made', lambda d: [x.__setitem__(1, x[1][:3]) for x in town(d, 'Manila')['co']]),
     ('42 · a town without its councillors', '42 · a council is made', lambda d: town(d, 'Tuba').pop('co')),
     ('42 · a councillor is replaced, and nothing says whom they replaced', '42 · a council is made', lambda d: town(d, 'Ibajay').pop('cn')),
+    ('42 · the cities that elect their own members of the provincial board are missing', '42 · a council is made', lambda d: prov(d, 'Laguna')['co'].__delitem__(slice(-3, None))),
+    ('42 · the votes for somebody who withdrew before the election count', '42 · a council is made', lambda d: prov(d, 'Cebu')['co'][2][1].__setitem__(1, ['John Ismael Borgonia', '1CEBU', {'v': 123803}])),
+    ('42 · a widow takes the seat, and nothing says that the member died', '42 · a council is made', lambda d: prov(d, 'Cavite').pop('cn')),
     ('43 · a member on the list of the Interior Department is missing', '43 · the list of the Interior', lambda d: town(d, 'Tuba').pop('cx')),
     ('43 · the label of a council says that two lists agree, but there is only one', '43 · the list of the Interior', lambda d: next(x for x in d.towns.values() if x.get('cs') == 'com').pop('cs')),
     ('43 · “both lists agree” below a council that has changed since', '43 · the list of the Interior', lambda d: town(d, 'Urdaneta').pop('cs')),
     ('44 · a councillor who became vice mayor still sits in the council', '44 · nobody sits in the council', lambda d: town(d, 'Romblon')['co'][0][1].append([town(d, 'Romblon')['v']['n'], ''])),
+    ('44 · the vice governor still sits on the provincial board', '44 · nobody sits in the council', lambda d: prov(d, 'Aurora')['co'][0][1].append(['Patrick Alexis G. Angara', 'LDP'])),
+    ('46 · a member of the provincial board has the votes of another', '46 · the votes of a provincial', lambda d: prov(d, 'Albay')['co'][0][1][0][2].update(v=prov(d, 'Albay')['co'][0][1][1][2]['v'])),
     ('45 · the vice mayor of San Pablo is two people in one name', '45 · one name is one person', lambda d: d.towns['403424000']['v'].update(n='Justin G. Colago Shaira Aliyah A. Diaz')),
     ('19 · a description cut at a bracket', 'no text carries code', put('families/f/0/m/0/4', 'mayor (1998')),
     ('19 · a description that begins in the middle', 'descriptions of family members', put('families/f/0/m/0/4', '; mayor of Basco')),
@@ -106,7 +112,9 @@ BUGS = [
     ('log · the votes break into two lines', 'at any window size', (CSS, '.vote span:last-child,', '.vote span:last-child{max-width:60px}')),
     ('34 · the time left breaks into two lines beside a long remark', 'at any window size', (CSS, ',.term span:last-child{white-space:nowrap}', '{white-space:nowrap}')),
     ('36 · the English tabs touch the buttons on a phone 351 px wide', 'at any window size', (CSS, '@media(max-width:366px)', '@media(max-width:350px)')),
-    ('35 · the surname of a councillor is cut off', 'at any window size', (CSS, ',div.row .m b{white-space:normal}', '{white-space:normal}')),
+    ('47 · the ballot name of a councillor is cut off behind a long party name', 'at any window size', (CSS, 'div.row .m>*{white', 'div.row .m>b{white')),
+    ('47 · a long party name is cut off beside the votes', 'at any window size', (CSS, ',div.row .party{white-space:normal}', '{white-space:normal}')),
+    ('35 · the surname of a councillor is cut off', 'at any window size', (CSS, 'div.row .m>*{white', 'div.row .m>span{white')),
     ('log · the initials are off centre', 'at any window size', (CSS, 'display:grid;place-items:center;font-size:calc(var(--s)*.36)', 'display:grid;align-items:center;font-size:calc(var(--s)*.36)')),
     ('c · a stretched square in the key', 'at any window size', (HTML, 'class="n sq"', 'class="n q"')),
     ('log · the chosen place hides under the top bar', 'always in the free part', (MAP, 'top: 76 + top, bottom', 'top: 0, bottom'), (MAP, 'top: 110, bottom', 'top: 0, bottom')),

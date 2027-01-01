@@ -65,20 +65,20 @@ def site():
         if 'fm' in p: p['fm'] = list(dict.fromkeys(p['fm']))
     nat['top'], nat['regions'] = list(nat['top']), [int(k) for k in DB['regions']]
     nat['home'] = [[i, people[i]['c'][0][0]] for i in nat['top']] + [[next(r[0] for r in nat['senate'] if r[5] and r[5][0] == 'Senate President'), 'SENL'], [nat['house'][0][0], 'REPL'], [nat['court'][0][0], 'SC']]
-    light, out = ('n', 'z', 'i', 'pa', 'c', 'fm', 'gp'), {}
+    seats, light, out = ('co', 'cx', 'cn', 'cs'), ('n', 'z', 'i', 'pa', 'c', 'fm', 'gp'), {}
     face = {i: only(p, *light) for i, p in people.items()}
     def post(x):                                  # with the words of the other names of this person, for the search
         main = people[x['id']]['n'] if 'id' in x else x['n']
         other = [w for w in dict.fromkeys(' '.join(x.get(a, '') for a in 'nbf').split()) if len(w.strip('.')) > 1 and w not in main]
         return dict(only(x, 'n', 'p', 'id', 't'), **({'a': ' '.join(other)} if other else {}))
     town = lambda u: dict(only(u, 'n', 'z', 'ct', 'pop', 'km', 'p', 'ds'), **{a: post(u[a]) for a in 'mv' if a in u})
-    core = dict(reg=DB['regions'], prov={k: {a: b for a, b in v.items() if a != 'bd'} for k, v in provinces.items()}, dist=DB['districts'], nat=nat, off=DB['offices'],
+    core = dict(reg=DB['regions'], prov={k: {a: b for a, b in v.items() if a not in seats} for k, v in provinces.items()}, dist=DB['districts'], nat=nat, off=DB['offices'],
                 cap=DB['captains'], party=DB['parties'], lgu={k: town(u) for k, u in towns.items()}, people=face)
     first = dict(reg=core['reg'], nat=only(nat, 'home', 'regions'), party=DB['parties'], lgu={'401028000': core['lgu']['401028000']}, people={i: face[i] for i in [h[0] for h in nat['home']] + [towns['401028000']['m']['id']]})
     out['core'], out['cred'], out['fam'] = core, {'cred': DB['credits']}, {'fam': dict(DB['families'], **DB['groups'])}
     out['bio'] = {'people': {i: {k: v for k, v in p.items() if k not in light} for i, p in people.items()}}
     for k, v in provinces.items():
-        out['d/' + k] = dict(prov={k: only(v, 'bd')}, lgu={i: dict({a: {x: y for x, y in u[a].items() if x not in ('n', 'p', 'id', 't')} for a in 'mv' if a in u}, **only(u, 'co', 'cx', 'cn', 'cs')) for i, u in towns.items() if u['p'] == int(k)})
+        out['d/' + k] = dict(prov={k: only(v, *seats)}, lgu={i: dict({a: {x: y for x, y in u[a].items() if x not in ('n', 'p', 'id', 't')} for a in 'mv' if a in u}, **only(u, *seats)) for i, u in towns.items() if u['p'] == int(k)})
     files = {'data/%s.js' % k: 'PHG.got(%s,%s)' % (dump(k), dump(v)) for k, v in out.items()}
     color = lambda v: DB['parties'].get(v.get('m', {}).get('p'), [0, 0, '#a3aab5' if 'm' in v else '#b9bfc9'])[2]
     picture = ''.join('<path data-go="/%s" style="--c:%s" d="%s"/>' % ('r/%d' % provinces[k]['r'] if 'np' in provinces[k] else 'p/' + k, color(provinces[k]), d) for k, d in DB['picture'].items())

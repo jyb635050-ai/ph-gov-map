@@ -306,12 +306,12 @@ def councils():
 @rule('42 · a council is made of the winners of the official count, each district with all its seats; who left or came later is explained')
 def _():
     for u, (elected, listed) in councils().items():
-        t = towns[u]; notes = ' '.join(n[0] for n in t.get('cn', [])); groups = [g[1] for g in t.get('co', [])]
+        t = places[u]; notes = ' '.join(n[0] for n in t.get('cn', [])); groups = [g[1] for g in t.get('co', [])]
         if elected and len(groups) != len(elected): yield t['n'], len(groups), 'districts shown, but there are', len(elected)
         for winners, seats in zip(elected, groups):
             left = list(winners)
             for c in seats:
-                text = c[0] + ' ' + told(c).get('b', ''); at = next((i for i, w in enumerate(left) if all(like(text, w)) or i == 0 and like(text, w)[0]), None)      # Sir K. Sevilla is Kevin
+                text = c[0] + ' ' + told(c).get('b', ''); at = next((i for i, w in enumerate(left) if all(like(text, w)) or i == 0 and 'd' not in told(c) and like(text, w)[0]), None)      # Sir K. Sevilla is Kevin; a widow is not her husband
                 if at is None and 'd' not in told(c): yield t['n'], c[0], 'was not elected, and nothing says how they came'
                 if at is not None:
                     for w in left[:at]:
@@ -319,7 +319,8 @@ def _():
                     left = left[at + 1:]
             for w in left:
                 if not any(like(notes, w)): yield t['n'], w, 'was elected, is not shown, and nothing says why'
-    for u in set(towns) - set(councils()): yield u, 'not checked'
+    for u, x in places.items():
+        if 'np' not in x and u not in councils(): yield u, 'not checked'
 
 
 def listed_as(name, listed):
@@ -333,7 +334,7 @@ def listed_as(name, listed):
 @rule('43 · the list of the Interior Department has the same councillors; whoever is on one side only is marked')
 def _():
     for u, (elected, listed) in councils().items():
-        t = towns[u]; mine = council(t); kind = t.get('cs', 'gov'); text = {c[0]: ' '.join([c[0], told(c).get('b', '')] + told(c).get('d', [])[:1]) for c in mine}
+        t = places[u]; mine = council(t); kind = t.get('cs', 'gov'); text = {c[0]: ' '.join([c[0], told(c).get('b', '')] + told(c).get('d', [])[:1]) for c in mine}
         apart = t.get('cn') or t.get('cx') or any('q' in told(c) or 'd' in told(c) and not any(listed_as(c[0], w) for w in listed) for c in mine)
         if mine and kind not in ({'dilg'} if not elected else {'com'} if len(listed) < 2 else {'dif'} if apart else {'gov', 'dif'}): yield t['n'], 'the label promises something else:', kind
         for c in mine:
@@ -346,15 +347,26 @@ def _():
             if s and (len(s) != 2 or not s[1].startswith('https://')): yield t['n'], s
 
 
-@rule('44 · nobody sits in the council and is mayor or vice mayor as well, and nobody is both, unless they only act for somebody')
+@rule('44 · nobody sits in the council and is mayor, governor or their deputy as well, and nobody is both, unless they only act for somebody')
 def _():
     def one(a, b):
         full = [{w for w in fold(re.sub(r'["“].+?["”]', '', s)) if len(w) > 1} for s in (a, b)]; return full[0] == full[1]
-    for t in towns.values():
+    for t in places.values():
+        top = [s for k in 'mv' if k in t and t[k].get('cs') != 'act' for s in (t[k].get('n'), *(people.get(t[k].get('id'), {}).get(a) for a in 'nf')) if s]
         for c in council(t):
-            for k in 'mv':
-                if k in t and t[k].get('cs') != 'act' and one(c[0], t[k]['n']): yield t['n'], k, t[k]['n'], 'is also councillor', c[0]
-        if 'm' in t and 'v' in t and t['m'].get('cs') != 'act' and one(t['m']['n'], t['v']['n']): yield t['n'], 'mayor and vice mayor', t['m']['n']
+            for s in top:
+                if one(c[0], s): yield t['n'], s, 'is also councillor', c[0]
+        if 'm' in t and 'v' in t and t['m'].get('cs') != 'act' and ('id' in t['m'] and t['m']['id'] == t['v'].get('id') or 'n' in t['m'] and 'n' in t['v'] and one(t['m']['n'], t['v']['n'])): yield t['n'], 'holds both offices', t['m']
+
+
+@rule('46 · the votes of a provincial board are those of the count, the most first; who came later has none')
+def _():
+    for u, (elected, _) in councils().items():
+        for winners, (name, seats) in zip(elected, provinces.get(u, {}).get('co', [])):
+            count = {int(w.split()[-1]): w for w in winners}; mine = [told(c)['v'] for c in seats if 'v' in told(c)]
+            if mine != sorted(set(mine) & set(count), reverse=True): yield places[u]['n'], name[0], mine, 'but the count says', list(count)
+            for c in seats:
+                if not any(like(c[0] + ' ' + told(c).get('b', ''), count.get(told(c).get('v'), ''))) and 'd' not in told(c): yield places[u]['n'], c[0], 'has the votes of', count.get(told(c).get('v'))
 
 
 @rule('45 · one name is one person: no two names run into one')
@@ -480,7 +492,7 @@ def _():
 def _():
     for u, v in provinces.items():
         if 'np' not in v and not (v.get('m') and v.get('v')): yield v['n'], 'no governor'
-        if 'np' not in v and not any(b[2] for b in v.get('bd', [])) and v['r'] != 1900000000: yield v['n'], 'no board'
+        if 'np' not in v and not council(v): yield v['n'], 'no board'
     for u, t in towns.items():
         if not t.get('m') and t['n'] != 'Kalayaan': yield t['n'], 'no mayor'
 

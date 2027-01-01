@@ -339,10 +339,10 @@ REMARK = [next(u for u, x in json.load(open(ROOT + 'db/towns.json', encoding='ut
 def _(part, parts):
     site, p = start(lang=['zh', 'en'][part % 2]); towns = pick(addresses(), 5)
     for w in [*range(321, 430, 5), *range(320 + 14 * (part // 2), 1260, 28)]:     # every width, on the first page and with a family lit up
-        p.size(w, 800); r = p.js("const q=['/','/f/duterte','/l/401002000'];location.hash=q[%d];await new Promise(r=>setTimeout(r,25));%s;return layout()" % (2 if w % 5 == 1 and w < 430 else w // 28 % 2, lib(p)))
+        p.size(w, 800); r = p.js("const q=['/','/f/duterte','/l/401002000','/p/401000000'];location.hash=q[%d];await new Promise(r=>setTimeout(r,25));%s;return layout()" % (2 + w // 5 % 2 if w % 5 == 1 and w < 430 else w // 28 % 2, lib(p)))
         if r: time.sleep(.4); r = p.js(lib(p) + 'return layout()')
         for b in r: yield w, 'wide', b
-    for h in ['#/', '#/gov/senate', '#/gov/house', '#/gov/court', '#/fam', '#/f/duterte', '#/l/401028000', '#/l/401002000', '#/p/401000000'] + ['#/l/' + u for u in REMARK] + towns:
+    for h in ['#/', '#/gov/senate', '#/gov/house', '#/gov/court', '#/fam', '#/f/duterte', '#/l/401028000', '#/l/401002000', '#/p/401000000', '#/p/307700000'] + ['#/l/' + u for u in REMARK] + towns:
         w, t = size(); p.size(w, t); r = p.js("location.hash=%s;await new Promise(r=>setTimeout(r,160));%s;return layout()" % (json.dumps(h), lib(p)))
         if r: time.sleep(.5); r = [b for b in p.js(lib(p) + 'return layout()') if b in r]        # still so once everything has come to rest?
         for b in r: yield h, '%d×%d' % (w, t), b

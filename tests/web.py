@@ -286,7 +286,7 @@ def _():
     site, p = start(wait=HERE, site=Site(stub=True)); core = load('core'); jobs = []
     for i, x in pick([(i, x) for i, x in core['people'].items() if 'c' in x], 30): jobs += [(x['n'], i), (x.get('z') or x['n'], i)]
     for u, x in pick(list(core['lgu'].items()), 30): jobs += [(x['n'] + ' ' + core['prov'][str(x['p'])]['n'], '/l/' + u)]
-    towns = json.load(open(ROOT + 'db/towns.json', encoding='utf-8')); also = [(x[a], x.get('id') or k + u) for u, t in towns.items() for k in 'mv' for x in [t.get(k, {})] for a in 'bf' if a in x and x.get('st') != 'chg']; jobs += pick(also, 40) + [(re.sub(r'^(\S+) ', r'\1 Q. ', x['n']), i) for i, x in pick([(i, x) for i, x in core['people'].items() if 'c' in x], 5)]        # the nickname on the ballot, the name on the government's list, an initial we do not have
+    towns = json.load(open(ROOT + 'db/towns.json', encoding='utf-8')); also = [(x[a], x.get('id') or k + u) for u, t in towns.items() for k in 'mv' for x in [t.get(k, {})] for a in 'nbf' if a in x and x.get('st') != 'chg']; jobs += pick(also, 40) + [(re.sub(r'^(\S+) ', r'\1 Q. ', x['n']), i) for i, x in pick([(i, x) for i, x in core['people'].items() if 'c' in x], 5)]        # the nickname on the ballot, the name on the government's list, an initial we do not have
     hard = [(x['n'], i) for i, x in core['people'].items() if 'c' in x and not x['n'].isascii()]; jobs += [(re.sub('[\u0300-\u036f]', '', unicodedata.normalize('NFD', n)), i) for n, i in pick(hard, 12)]
     p.js("document.querySelector('[data-do=search]').click()")
     for q, want in jobs:

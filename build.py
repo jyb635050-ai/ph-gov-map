@@ -68,7 +68,8 @@ def site():
     light, out = ('n', 'z', 'i', 'pa', 'c', 'fm', 'gp'), {}
     face = {i: only(p, *light) for i, p in people.items()}
     def post(x):                                  # with the words of the other names of this person, for the search
-        other = [w for w in dict.fromkeys((x.get('b', '') + ' ' + x.get('f', '')).split()) if len(w.strip('.')) > 1 and w not in x['n']]
+        main = people[x['id']]['n'] if 'id' in x else x['n']
+        other = [w for w in dict.fromkeys(' '.join(x.get(a, '') for a in 'nbf').split()) if len(w.strip('.')) > 1 and w not in main]
         return dict(only(x, 'n', 'p', 'id', 't'), **({'a': ' '.join(other)} if other else {}))
     town = lambda u: dict(only(u, 'n', 'z', 'ct', 'pop', 'km', 'p', 'ds'), **{a: post(u[a]) for a in 'mv' if a in u})
     core = dict(reg=DB['regions'], prov={k: {a: b for a, b in v.items() if a != 'bd'} for k, v in provinces.items()}, dist=DB['districts'], nat=nat, off=DB['offices'],

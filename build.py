@@ -78,7 +78,7 @@ def site():
     out['core'], out['cred'], out['fam'] = core, {'cred': DB['credits']}, {'fam': dict(DB['families'], **DB['groups'])}
     out['bio'] = {'people': {i: {k: v for k, v in p.items() if k not in light} for i, p in people.items()}}
     for k, v in provinces.items():
-        out['d/' + k] = dict(prov={k: only(v, 'bd')}, lgu={i: dict({a: {x: y for x, y in u[a].items() if x not in ('n', 'p', 'id', 't')} for a in 'mv' if a in u}, **only(u, 'co')) for i, u in towns.items() if u['p'] == int(k)})
+        out['d/' + k] = dict(prov={k: only(v, 'bd')}, lgu={i: dict({a: {x: y for x, y in u[a].items() if x not in ('n', 'p', 'id', 't')} for a in 'mv' if a in u}, **only(u, 'co', 'cx', 'cn', 'cs')) for i, u in towns.items() if u['p'] == int(k)})
     files = {'data/%s.js' % k: 'PHG.got(%s,%s)' % (dump(k), dump(v)) for k, v in out.items()}
     color = lambda v: DB['parties'].get(v.get('m', {}).get('p'), [0, 0, '#a3aab5' if 'm' in v else '#b9bfc9'])[2]
     picture = ''.join('<path data-go="/%s" style="--c:%s" d="%s"/>' % ('r/%d' % provinces[k]['r'] if 'np' in provinces[k] else 'p/' + k, color(provinces[k]), d) for k, d in DB['picture'].items())

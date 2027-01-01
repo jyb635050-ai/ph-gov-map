@@ -43,7 +43,7 @@
   const head = (a, ...b) => `<h1>${esc(a)}<small>${esc(join(b))}</small></h1>`, meta = (...a) => `<div class="meta">${a.map(s => `<span>${s}</span>`).join('')}</div>`, size = x => meta(`${t('pop')} <b>${num(x.pop)}</b>`, `${t('area')} <b>${num(x.km)}</b> ${t('km')}`);
   const btn = (go, k, c = '', keep = '') => `<button class="btn ${c}" data-go="${go}" ${keep}>${t(k)}</button>`, acts = (...a) => (a = join(a, '')) && `<div class="act">${a}</div>`, seg = (c, a, on, key) => `<div class="seg ${c}"><i class="thumb"></i>${a.map(k => `<button data-${key(k)}" class="${k === on ? 'on' : ''}">${t(k)}</button>`).join('')}</div>`;
   const elect = b => note(`<b>${t('nextNat')}</b> ${date(VOTE)}${b ? `<br><b>${t('nextBgy')}</b> ${date(VOTE_B)}` : ''}`), origins = () => fine(source(COMELEC, DILG, 'Wikipedia (CC BY-SA)', 'PSA PSGC. ' + t('pgNote')));
-  const PROOF = { gov: 'vGov', x2: 'vOk', com: 'vOff', dilg: 'vDilg', ok: 'vChg', act: 'vAct', chk: 'vChk' }, proof = x => { const k = PROOF[x.st === 'chg' ? x.cs : x.st]; return k ? tag(k, { vGov: 'ok', vOk: 'ok', vChg: 'ok', vOff: '', vDilg: '' }[k] ?? 'warn') : '' };
+  const PROOF = { gov: 'vGov', x2: 'vOk', com: 'vOff', dilg: 'vDilg', ok: 'vChg', act: 'vAct', chk: 'vChk', law: 'vLaw', dif: 'vDif' }, proof = x => { const k = PROOF[x.st === 'chg' ? x.cs : x.st]; return k ? tag(k, { vGov: 'ok', vOk: 'ok', vChg: 'ok', vOff: '', vDilg: '', vDif: '' }[k] ?? 'warn') : '' };
   function term(from, to, x = {}) {
     const a = +new Date(from.length > 7 ? from : from + (from.length > 4 ? '-15' : '-07-01')), b = +new Date(to), now = Date.now(), open = x.tq || x.ts;
     return `<div class="term"><div><span>${date(from)}</span><span>${date(to)} ${t('ends')}</span></div><div class="bar">${bar(Math.max(2, Math.min(100, (now - a) / (b - a) * 100)).toFixed(1))}</div><div><span>${x.tq ? t('termTq') : x.ts ? t('termTs') : x.t ? t(x.t === 1 ? 'first' : 'termN', x.t) : ''}</span><span>${t('left')} ${Math.max(0, Math.round((b - now) / 2629800000))} ${pick('个月', 'mo')}</span></div>${x.t >= 3 && !open ? `<div>${tag('lim', 'warn')}</div>` : ''}</div>`;
@@ -56,6 +56,9 @@
   }
   const hist = x => x.h && x.h[0] ? `<div class="tl"><div><time>${role(x.k, x.u)}</time></div><div class="on"><time>${x.from || (x.el ? x.s.slice(0, 7) : '2025')}–</time>${esc(x.n)}</div>${x.h.map(([y, n, id]) => `<div><time>${y || t('before')}</time>${id ? `<button data-p="${id}">${esc(n)}</button>` : `<span>${esc(n)}</span>`}</div>`).join('')}</div>` : '';
   const past = u => { const a = pair(u).map(hist).filter(Boolean); return sect('hist', V(u) ? card(a) : a.map(x => card(x)).join(GAP)) }, rep = k => { const r = d.dist[k]; return r.p ? man(r.p, `${esc(nm(r))} · ${esc(party(r.pa))}`) : row(t('vacant'), esc(nm(r)), { av: av(0, '?') }) };
+  const member = ([n, p, o = {}]) => slim(n, [join([tagP(p), o.b && `“${esc(o.b)}”`], ' '), (o.d || o.q) && `<span class="wrap">${join([esc(o.q ? t('notListed') : two(o.d)), link(o.s)])}</span>`], { av: av(0, n, o.i) });
+  const council = l => sect(l.ct ? 'council' : 'councilT', l.co ? [...l.co.map(c => card(c[0] && slim('', esc(two(c[0]))), c[1].map(member))), card((l.cx || []).map(n => member([n, '', { d: P.text.byRight }])))].filter(Boolean).join(GAP)
+    + (l.cn ? note(l.cn.map(c => join([esc(two(c)), link(c.slice(2))])).join('<br>')) : '') + fine(proof({ st: l.cs || 'gov' })) : note(t('noCo')));
   function office(o) {
     const b = `<b>${o.n ? esc(join([o.r, o.n], ' ')) : `<i>${t('noname')}</i>`}</b>`;
     return `<div class="ofc">${o.im ? av(0, o.n, o.im) : `<div class="ic"><svg viewBox="0 0 24 24">${(P.text['i_' + o.k] || P.text.i_interior)[0]}</svg></div>`}<div class="m">${o.pid ? `<button data-p="${o.pid}">${b}</button>` : b}${[esc(two(o.o)), esc(two(o.d)), esc(o.tel), o.mail && link([o.mail, 'mailto:' + o.mail])].map(x => x && `<p>${x}</p>`).join('')}<p class="s">${join([t('asof', date(o.as)), (o.st === 'old' || o.as < '2026') && tag('older', 'warn'), o.st === 'unk' && tag('conflict', 'warn'), link(o.src)])}</p></div></div>`;
@@ -81,11 +84,11 @@
       return { html: head(nm(v), zh() && v.n !== v.z ? v.n : R(v.r).c) + size(v) + (heads && GAP + heads) + offices(id, 'officesP') + sect('rep', card(v.ds.map(rep)), v.ds.length) + sect('lgus', (all[12] ? find() : '') + card(all.map(town)), all.length) + sect('board', board.join(GAP)) + past(id) + elect() + origins(), sel: 'p' + id };
     },
     l(id) {
-      const l = L(id), p = l.p; if (waiting('d/' + p)) return; const X = d.off[id] || {}, v = use('bgy/' + id) && d.bgy[id], co = l.co || [], cap = d.cap[id]; remember(id);
+      const l = L(id), p = l.p; if (waiting('d/' + p)) return; const X = d.off[id] || {}, v = use('bgy/' + id) && d.bgy[id], cap = d.cap[id]; remember(id);
       return {
         html: head(nm(l), second(l) && l.n, nm(V(p))) + size(l) + GAP + card(pair(id).map(lead)) + fine(pair(id).map(x => `${role(x.k, id)} ${proof(x)}`).join('　')) + offices(id, 'offices') + (X.note ? note(esc(pick(X.note.zh, X.note.en))) : '')
           + sect('chain', card(man(d.nat.top[0], t('president')), local(p, 'm') && man(V(p).m.id, `${esc(nm(V(p)))} · ${t('mP')}`), (l.ds || []).map(rep)))
-          + sect(l.ct ? 'council' : 'councilT', co.map(c => card(co[1] && c[0] && slim('', esc(c[0])), c[1].map(x => slim(x[0], [tagP(x[1]), x[3] && `<span class="wrap">${esc(two(x[3]))}</span>`], { av: av(0, x[0], x[2]) })))).join(GAP)) + sect('exoff', card((X.ex || []).map(x => row(x.n, [esc(two(x.o)), x.d && `<span class="wrap">${esc(two(x.d))}</span>`], { av: av(0, x.n, x.im) })))) + (X.src ? fine(source(link(X.src))) : '')
+          + council(l) + sect('exoff', card((X.ex || []).map(x => row(x.n, [esc(two(x.o)), x.d && `<span class="wrap">${esc(two(x.d))}</span>`], { av: av(0, x.n, x.im) })))) + (X.src ? fine(source(link(X.src))) : '')
           + past(id) + (v ? villages(id, v, v.b.length) + (cap ? fine(`${t('capAs', date(cap.as))} · ${link(cap.src)}`) : '') : '') + elect(1) + origins(), sel: 'l' + id, bgy: id
       };
     },

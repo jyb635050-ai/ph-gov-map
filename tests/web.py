@@ -149,7 +149,7 @@ SAY = dict(words='5, 7, 11, 17, 20 · no page shows undefined, NaN, empty bracke
 def _(part, parts, every=1):
     lang = 'en' if part % 2 else 'zh'; site, p = start(lang=lang, wait=HERE, site=Site(stub=True)); p.js('PHG.rest()')
     if not p.until(ALL): yield 'files did not arrive', p.errors[:2]
-    random.seed(7); pages = addresses()[part // 2::parts // 2]; pages = [h for i, h in enumerate(pages) if i % every == 0 or h[1:4] in ('/r/', '/fa')]; random.shuffle(pages); step = 200 // every
+    random.seed(7); pages = addresses()[part // 2::parts // 2]; pages = [h for i, h in enumerate(pages) if i % every == 0 or h[1:4] in ('/r/', '/fa')]; random.shuffle(pages); step = max(25, 50 // every)      # small steps: a busy computer is slow, a page that hangs never answers
     for i in range(0, len(pages), step):
         for r, h, what in p.js('%s;return check(%s)' % (lib(p), json.dumps(pages[i:i + step]))): yield SAY[r], lang, h, what
     for e in p.errors[:3]: yield 'error', lang, e
@@ -376,8 +376,10 @@ def _(part, parts):
 
 @rule('7, log · on the map: Metro Manila opens its region, no province hides under the controls, a chosen town is named once')
 def _():
-    site, p = start(); core = load('core'); w, t = random.randint(1200, 2000), random.randint(760, 1200); p.size(w, t); p.js("location.hash='/gov';await new Promise(r=>setTimeout(r,80));location.hash='/';await new Promise(r=>setTimeout(r,400))")
-    for n, x, y, what in p.js("""const m=PHG.map.m,g=PHG.d.geo,o=[];for(const u in g.p){const q=m.project([g.p[u][0]/g.q,g.p[u][1]/g.q]),e=document.elementFromPoint(q.x,q.y);if(!e||!e.closest('#map'))o.push([PHG.d.prov[u].n,q.x|0,q.y|0,e&&(e.closest('[id]')||e).id])}return o"""): yield n, 'lies under', what, '%d×%d' % (w, t)
+    site, p = start(); core = load('core'); sizes = [(random.randint(1181, 1390), random.randint(760, 800)), (random.randint(900, 2000), random.randint(700, 1200))]      # in the first the key needs two lines
+    for w, t in sizes:
+      p.size(w, t); p.js("location.hash='/gov';await new Promise(r=>setTimeout(r,80));location.hash='/';await new Promise(r=>setTimeout(r,400))")
+      for n, x, y, what in p.js("""const m=PHG.map.m,g=PHG.d.geo,o=[];for(const u in g.p){const q=m.project([g.p[u][0]/g.q,g.p[u][1]/g.q]),e=document.elementFromPoint(q.x,q.y);if(!e||!e.closest('#map'))o.push([PHG.d.prov[u].n,q.x|0,q.y|0,e&&(e.closest('[id]')||e).id])}return o"""): yield n, 'lies under', what, '%d×%d' % (w, t)
     city = [u for u, x in core['prov'].items() if 'np' in x]
     for u in city + pick([u for u in core['prov'] if u not in city], 12):
         got, top = p.js("const m=PHG.map.m,g=PHG.d.geo,a=g.p['%s'],c=[a[0]/g.q,a[1]/g.q];location.hash='/';await new Promise(r=>setTimeout(r,40));m.jumpTo({center:c,zoom:6.2});await new Promise(r=>{let n=0;const f=()=>m.areTilesLoaded()||n++>60?r():setTimeout(f,25);setTimeout(f,60)});const pt=m.project(c);let f;for(let i=0;i<120&&!f;i++){f=['prov-n','prov-f'].map(l=>m.queryRenderedFeatures(pt,{layers:[l]})[0]).find(Boolean);if(!f)await new Promise(r=>setTimeout(r,25))}m.fire('click',{point:pt});await new Promise(r=>setTimeout(r,40));return [location.hash,String(f&&(f.properties.id||f.id))]" % u)

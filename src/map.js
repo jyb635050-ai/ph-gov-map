@@ -66,7 +66,7 @@
     const b = s.box.map(k => box[k]).filter(Boolean), edge = (f, i) => f(...b.map(x => x[i])); if (s.move && (b[0] || !s.box[0])) { s.move = false; fly(b[0] ? [edge(Math.min, 0), edge(Math.min, 1), edge(Math.max, 2), edge(Math.max, 3)] : HOME, s) }
   };
   function camera(b, { max = 14, top = 0 }) {
-    const sheet = document.body.classList.contains('sh'), p = phone() ? { left: 24, right: 24, top: 110, bottom: Math.round(innerHeight * .46) } : { left: innerWidth <= 1180 ? 400 : 428, right: sheet ? 476 : 56, top: 76 + top, bottom: top ? 90 : 50 };
+    const sheet = document.body.classList.contains('sh'), p = phone() ? { left: 24, right: 24, top: 110, bottom: Math.round(innerHeight * .46) } : { left: innerWidth <= 1180 ? 400 : 428, right: sheet ? 476 : 56, top: 76 + top, bottom: top ? 90 : innerWidth <= 1180 ? 120 : innerWidth <= 1420 ? 78 : 50 };
     if (phone() && top) { p.top += top; p.bottom += 40 } if (p.left + p.right > innerWidth - 120) p.right = 30; return map.cameraForBounds([b.slice(0, 2), b.slice(2)], { padding: p, maxZoom: max });
   }
   function fly(b, o) { const to = camera(b, o); if (to) map.flyTo({ ...to, duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : Math.min(1500, 650 + Math.abs(map.getZoom() - to.zoom) * 170), curve: 1.25, essential: true, easing: t => 1 - Math.pow(1 - t, 3.4) }) }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Property tests for the database and the build: every rule is checked on every record, and each rule stands for
 a mistake that was once on the site (the number in front, see bugs.py)."""
-import collections, hashlib, json, os, random, re, shutil, subprocess, sys, tempfile, unicodedata, urllib.parse
+import collections, difflib, hashlib, json, os, random, re, shutil, subprocess, sys, tempfile, unicodedata, urllib.parse
 ROOT = os.path.abspath(os.environ.get('SITE') or os.path.dirname(os.path.abspath(__file__)) + '/..') + '/'
 DB = {f[:-5]: json.load(open(ROOT + 'db/' + f, encoding='utf-8')) for f in sorted(os.listdir(ROOT + 'db')) if f.endswith('.json')}
 people, towns, provinces, districts, nat = (DB[k] for k in ('people', 'towns', 'provinces', 'districts', 'national'))
@@ -34,6 +34,10 @@ def holders():
     for u, x in places.items():
         for k in 'mv':
             if k in x: yield u, k, x[k]
+
+
+council = lambda t: [c for _, seats in t.get('co', []) for c in seats]
+told = lambda c: c[2] if len(c) > 2 else {}       # nickname, portrait, remark and source of a councillor
 
 
 def in_office():
@@ -293,6 +297,74 @@ def _():
             if o[y] and not any(like(past.get(years, ''), o[y])): yield towns[u]['n'], k, years, past.get(years, 'nobody'), 'but elected was', o[y]
 
 
+def councils():
+    """{place: (winners of each district in the order of their votes, names on the list of the Interior Department)}"""
+    rows = [r.split('\t') for r in open(ROOT + 'tests/councils.tsv', encoding='utf-8').read().splitlines() if r[0] != '#'][1:]
+    return {u: ([g.split('; ') for g in elected.split(' | ')] if elected else [], listed.split('; ') if listed else []) for u, elected, listed in rows}
+
+
+@rule('42 · a council is made of the winners of the official count, each district with all its seats; who left or came later is explained')
+def _():
+    for u, (elected, listed) in councils().items():
+        t = towns[u]; notes = ' '.join(n[0] for n in t.get('cn', [])); groups = [g[1] for g in t.get('co', [])]
+        if elected and len(groups) != len(elected): yield t['n'], len(groups), 'districts shown, but there are', len(elected)
+        for winners, seats in zip(elected, groups):
+            left = list(winners)
+            for c in seats:
+                text = c[0] + ' ' + told(c).get('b', ''); at = next((i for i, w in enumerate(left) if all(like(text, w)) or i == 0 and like(text, w)[0]), None)      # Sir K. Sevilla is Kevin
+                if at is None and 'd' not in told(c): yield t['n'], c[0], 'was not elected, and nothing says how they came'
+                if at is not None:
+                    for w in left[:at]:
+                        if not any(like(notes, w)): yield t['n'], w, 'was elected, is not shown, and nothing says why'
+                    left = left[at + 1:]
+            for w in left:
+                if not any(like(notes, w)): yield t['n'], w, 'was elected, is not shown, and nothing says why'
+    for u in set(towns) - set(councils()): yield u, 'not checked'
+
+
+def listed_as(name, listed):
+    """the list of the Interior Department has its slips, such as Quano for Ouano: most of the letters have to agree"""
+    last, _, first = listed.partition(','); have, first, last = fold(name), fold(first), fold(last)
+    if set(last) <= set(have) and set(first) & set(have): return True
+    alike = lambda a, b: difflib.SequenceMatcher(None, a, b).ratio() > .7
+    return any(alike(w, p) for w in first for p in have) and any(alike(w, p) for w in {''.join(last)} | set(last) - SMALL for p in have + [a + b for a, b in zip(have, have[1:])])
+
+
+@rule('43 · the list of the Interior Department has the same councillors; whoever is on one side only is marked')
+def _():
+    for u, (elected, listed) in councils().items():
+        t = towns[u]; mine = council(t); kind = t.get('cs', 'gov'); text = {c[0]: ' '.join([c[0], told(c).get('b', '')] + told(c).get('d', [])[:1]) for c in mine}
+        apart = t.get('cn') or t.get('cx') or any('q' in told(c) or 'd' in told(c) and not any(listed_as(c[0], w) for w in listed) for c in mine)
+        if mine and kind not in ({'dilg'} if not elected else {'com'} if len(listed) < 2 else {'dif'} if apart else {'gov', 'dif'}): yield t['n'], 'the label promises something else:', kind
+        for c in mine:
+            on = any(listed_as(text[c[0]], w) for w in listed)
+            if kind in ('gov', 'dif') and not on and not told(c).get('q') and 'd' not in told(c): yield t['n'], c[0], 'is not on the list, and the page does not say so'
+            if on and told(c).get('q'): yield t['n'], c[0], 'is on the list after all'
+        for w in listed:
+            if not any(listed_as(s, w) for s in [*text.values(), *t.get('cx', []), called(t['v']), *[n[0] for n in t.get('cn', [])]]): yield t['n'], w, 'is on the list, but not on the page'
+        for s in [n[2:] for n in t.get('cn', [])] + [told(c)['s'] for c in mine if 's' in told(c)]:
+            if s and (len(s) != 2 or not s[1].startswith('https://')): yield t['n'], s
+
+
+@rule('44 · nobody sits in the council and is mayor or vice mayor as well, and nobody is both, unless they only act for somebody')
+def _():
+    def one(a, b):
+        full = [{w for w in fold(re.sub(r'["“].+?["”]', '', s)) if len(w) > 1} for s in (a, b)]; return full[0] == full[1]
+    for t in towns.values():
+        for c in council(t):
+            for k in 'mv':
+                if k in t and t[k].get('cs') != 'act' and one(c[0], t[k]['n']): yield t['n'], k, t[k]['n'], 'is also councillor', c[0]
+        if 'm' in t and 'v' in t and t['m'].get('cs') != 'act' and one(t['m']['n'], t['v']['n']): yield t['n'], 'mayor and vice mayor', t['m']['n']
+
+
+@rule('45 · one name is one person: no two names run into one')
+def _():
+    two = re.compile(r'\b[A-ZÑ]\. [^\W\d_][\w\'’-]{2,}(?: (?:Jr\.|Sr\.|II|III|IV))? (?:[^\W\d_][\w\'’-]{2,} )+[A-ZÑ]\. [^\W\d_]{3}')
+    for u, t in places.items():
+        for s in [n for k in 'mv' if k in t for n in [t[k].get('n', '')] + [p for h in t[k].get('h', []) for p in h[1].split(' / ')]] + [c[0] for c in council(t)]:
+            if two.search(s): yield t['n'], s
+
+
 @rule('33 · every captain belongs to a village on the map, with a date and a source')
 def _():
     for u, c in DB['captains'].items():
@@ -322,10 +394,10 @@ def _():
         if s != 'F4 Fornoles' and (not ok.match(s) or len(s) > 60): yield at, s                     # that one is on the ballot
     odd = re.compile(r' [.,]|,,|\b(jr|sr|JR|SR|Ii|Iii)\b|^[a-z]|\.[a-z]|(?<![A-Z])[A-Z]{4,}[a-z]|\b(?!ASEAN)[A-Z]{5,}\b|(?<![\w\'’])(?!Mr|Dr|Jr|Sr|Ng|Mc|St)[B-DF-HJ-NP-TV-XZ][b-df-hj-np-tv-xz](?![\w.\'’])')     # badly spelled; initials such as JP in small letters
     for u, x in towns.items():                    # “Nonoy Rey Lakas Sto. Domingo”: the party slipped into the name
-        for c in [c for _, seats in x.get('co', []) for c in seats]:
+        for c in council(x):
             if not c[1] and {w.upper() for w in c[0].split()[1:-1] if len(w) > 2} & set(DB['parties']): yield u, c
     for u, x in places.items():
-        for s in [x[k][a] for k in 'mv' for a in 'nb' if a in x.get(k, {})] + [h[1] for k in 'mv' for h in x.get(k, {}).get('h', [])] + [c[0] for d in x.get('co', []) for c in d[1]]:
+        for s in [x[k][a] for k in 'mv' for a in 'nb' if a in x.get(k, {})] + [h[1] for k in 'mv' for h in x.get(k, {}).get('h', [])] + [c[0] for c in council(x)] + x.get('cx', []):
             if odd.search(s): yield u, s
     for u, k, x in holders():                     # two people shared a term, or somebody stood in
         for h in x.get('h', []):
@@ -360,7 +432,8 @@ def _():
             if not os.path.exists(ROOT + 'img/%s%s.webp' % (d, p['i'])): yield i, 'no file', d + p['i']
         if p['i'] not in DB['credits']: yield i, 'no credit'
     for u, t in towns.items():                    # and every councillor's
-        for c in [c for _, seats in t.get('co', []) for c in seats if len(c) > 2]: used[c[2]].append((t['n'], c[0]))
+        for c in council(t):
+            if 'i' in told(c): used[told(c)['i']].append((t['n'], c[0]))
     for k in ('offices', 'captains'):
         for at, v in strings(DB[k]):
             if at.endswith('/im'): used[v].append(at)

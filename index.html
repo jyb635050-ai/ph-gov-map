@@ -338,7 +338,7 @@ button.row::after{content:"";width:6px;height:6px;margin:0 2px;border:solid var(
     if (d.fam) { for (const f of d.fam.f) add('fams', 2.8 + Math.min(1, f.s / 20), f.n, () => join([second(f), f.pl]), { go: clanUrl(f) }, f.z); for (const g of d.fam.g) add('tyc', 3.2, g.n, () => firms(g), { go: clanUrl(g) }, g.z, g.who, ...g.co.flatMap(c => [c[0], c[2]])) }
   }
   function search(q) {
-    const w = norm(q).split(/\s+/).filter(Boolean), by = {}; if (!index) build();
+    const w = norm(q).split(/\s+/).filter(k => k && !/^.\.$/.test(k)), by = {}; if (!index) build();
     for (const x of index) { let s = x.w; for (const k of w) { const i = x.s.indexOf(k); if (i < 0) { s = 0; break } s += (i ? /[\s\-."“(]/.test(x.s[i - 1]) ? 2 : 0 : 4) + (x.h === k ? 4 : 0) } if (s) (by[x.k] = by[x.k] || []).push([s, x]) }
     return Object.values(by).map(a => a.sort((a, b) => b[0] - a[0] || a[1].a.length - b[1].a.length).slice(0, 7)).sort((a, b) => b[0][0] - a[0][0]);
   }

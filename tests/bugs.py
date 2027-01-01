@@ -65,6 +65,7 @@ BUGS = [
     ('32 · a mayor re-elected under a nickname is called “not verified”', 'same surname, not verified', lambda d: (town(d, 'Lubao')['m'].update(ts=1), town(d, 'Lubao')['m'].pop('t'))),
     ('37 · a mayor who died before the vote is shown in office', '37 · every mayor is the person', lambda d: (town(d, 'Abulug')['m'].update(n='Manny Vargas'), town(d, 'Abulug')['m'].pop('y'))),
     ('37 · the label says that two lists agree, but there is only one', '37 · every mayor is the person', lambda d: next(x['m'] for x in d.towns.values() if x.get('m', {}).get('st') == 'dilg').update(st='gov')),
+    ('37 · a daughter stood in for a candidate who died, and the page does not say so', '37 · every mayor is the person', lambda d: next(x for x in d.towns.values() if x['n'] == 'Luna' and 'y' in x['v'])['v'].pop('y')),
     ('38 · the terms of a husband are counted for his wife', '38 · the number of the term', lambda d: town(d, 'Balanga')['m'].update(t=3)),
     ('38 · “not verified”, though the lists give the full name', '38 · the number of the term', lambda d: (town(d, 'Balanga')['m'].pop('t'), town(d, 'Balanga')['m'].update(ts=1))),
     ('39 · a joke from Wikipedia among the past mayors', '39 · every past holder', lambda d: next(h for h in town(d, 'Narra')['m']['h'] if h[0] == '2016–2019').__setitem__(1, 'Anakin Skywalker')),
@@ -90,6 +91,7 @@ BUGS = [
     ('15 · a missing picture stays a broken picture', 'a picture that cannot be loaded', (JS, 'if (n) e.target.replaceWith(n)', '')),
     ('search · accents have to be typed', 'any name typed in full', (JS, "replace(/[\\u0300-\\u036f]/g, '').toLowerCase()", 'toLowerCase()')),
     ('40 · the nickname on the ballot finds nobody', '40, search', (JS, "av: av(0, m.n) }, m.a)", 'av: av(0, m.n) })')),
+    ('40 · a middle initial in the search hides the person', '40, search', (JS, 'filter(k => k && !/^.\\.$/.test(k))', 'filter(Boolean)')),
     # ---- looks
     ('7 · the page scrolls sideways on a phone', 'at any window size', (CSS, '#tools{right:12px;gap:5px}', '#tools{right:-30px;gap:5px}')),
     ('7 · the buttons lie on the tabs on a phone', 'at any window size', (CSS, '#tabs button{padding:0 10px;font-size:12.5px}', '#tabs button{padding:0 18px;font-size:13px}')),

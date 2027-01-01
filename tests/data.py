@@ -255,6 +255,7 @@ def _():
         x = towns[u].get(k, {}); told = called(x) + ' ' + ' '.join(x.get('y', []))
         if o['DILG'] and x.get('st') != 'chg' and not all(like(told, o['DILG'])): yield towns[u]['n'], k, x['n'], 'is on the list as', o['DILG']
         if o['2025'] and not any(like(told + ' ' + x.get('el', {}).get('n', ''), o['2025'])): yield towns[u]['n'], k, x['n'], 'but elected was', o['2025']
+        if '*' in o['2025'] and not x.get('y'): yield towns[u]['n'], k, x['n'], 'took the place of', o['2025'], 'and nothing says so'
         if x.get('st') == 'gov' and not (o['DILG'] and x.get('v')) or x.get('st') in ('com', 'x2') and not x.get('v') or x.get('st') == 'dilg' and not o['DILG']: yield towns[u]['n'], k, 'the label promises more than there is:', x['st']
     for u, k, x in holders():
         if u in towns and (u, k) not in lists: yield u, k, 'not checked'
